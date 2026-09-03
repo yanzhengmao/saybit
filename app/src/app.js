@@ -8,37 +8,37 @@ const dayIndex = Math.floor(currentDate.getTime() / 86400000);
 const wallpapers = [
   {
     name: "desk",
-    src: "./assets/wallpaper-bg.png",
+    src: "./assets/wallpaper-desk-mobile.jpg",
     overlayTop: "rgba(255,255,255,0.14)",
     overlayBottom: "rgba(24,58,49,0.5)",
   },
   {
     name: "commute",
-    src: "./assets/wallpaper-rainy-window.jpg",
+    src: "./assets/wallpaper-commute-mobile.jpg",
     overlayTop: "rgba(233,244,249,0.24)",
     overlayBottom: "rgba(31,68,88,0.54)",
   },
   {
     name: "focus",
-    src: "./assets/wallpaper-laptop-focus.jpg",
+    src: "./assets/wallpaper-focus-mobile.jpg",
     overlayTop: "rgba(255,245,238,0.2)",
     overlayBottom: "rgba(116,62,48,0.48)",
   },
   {
     name: "office",
-    src: "./assets/wallpaper-office-light.jpg",
+    src: "./assets/wallpaper-office-mobile.jpg",
     overlayTop: "rgba(250,250,246,0.1)",
     overlayBottom: "rgba(29,32,39,0.58)",
   },
   {
     name: "city",
-    src: "./assets/wallpaper-city-geometry.jpg",
+    src: "./assets/wallpaper-city-mobile.jpg",
     overlayTop: "rgba(245,249,250,0.18)",
     overlayBottom: "rgba(41,55,74,0.55)",
   },
   {
     name: "home",
-    src: "./assets/wallpaper-home-calm.jpg",
+    src: "./assets/wallpaper-home-mobile.jpg",
     overlayTop: "rgba(255,255,248,0.12)",
     overlayBottom: "rgba(52,60,45,0.5)",
   },

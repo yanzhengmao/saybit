@@ -66,6 +66,12 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 当前部署地址：
 
 ```text
+https://06bf1041.one-sentence-english.pages.dev
+```
+
+历史部署地址：
+
+```text
 https://8e721355.one-sentence-english.pages.dev
 ```
 
@@ -88,3 +94,7 @@ npx wrangler pages deploy dist --project-name one-sentence-english
 ```
 
 首次部署会要求登录 Cloudflare 账号。
+
+## 性能说明
+
+首页使用移动端轻量壁纸图，最大约 111KB。Service worker 只预缓存基础页面资源和默认首屏图，避免首次打开一次性下载全部高清壁纸。

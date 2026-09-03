@@ -1,20 +1,15 @@
-const CACHE_NAME = "saybit-v9";
+const CACHE_NAME = "saybit-v10";
 const ASSETS = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./styles.css?v=9",
+  "./styles.css?v=10",
   "./manifest.webmanifest",
-  "./src/app.js?v=9",
+  "./src/app.js?v=10",
   "./src/phrases.js",
   "./assets/icon.svg",
   "./assets/apple-touch-icon.svg",
-  "./assets/wallpaper-bg.png",
-  "./assets/wallpaper-rainy-window.jpg",
-  "./assets/wallpaper-laptop-focus.jpg",
-  "./assets/wallpaper-office-light.jpg",
-  "./assets/wallpaper-city-geometry.jpg",
-  "./assets/wallpaper-home-calm.jpg",
+  "./assets/wallpaper-desk-mobile.jpg",
 ];
 
 self.addEventListener("install", (event) => {
