@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="一句英语">
+  <rect width="180" height="180" rx="40" fill="#f7f6f0"/>
+  <circle cx="90" cy="90" r="56" fill="#d9ece5"/>
+  <path d="M60 93c0-22 15-38 33-38 19 0 32 14 32 34 0 21-16 36-36 36H60V93Z" fill="#263b35"/>
+  <path d="M78 84h31M78 101h21" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+</svg>

@@ -7,6 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
+    "build": "node scripts/build-static.js",
     "serve": "python -m http.server 5173 --directory app",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
