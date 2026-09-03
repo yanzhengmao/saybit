@@ -10,11 +10,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta
       name="description"
-      content="每天一句地道英语，一听一说，完成今天的最小口语练习。"
+      content="每天一句地道英语，点一下就听。"
     />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=6" />
+    <link rel="stylesheet" href="./styles.css?v=7" />
     <title>一句英语</title>
   </head>
   <body>
@@ -30,40 +30,12 @@
           </button>
         </header>
 
-        <article class="phrase-panel">
+        <article class="phrase-panel" id="phrasePanel" role="button" tabindex="0" aria-label="播放今日英文句子">
           <p class="scenario" id="scenario">加载中...</p>
           <p class="phrase" id="phrase">Just a second.</p>
           <p class="translation" id="translation">稍等一下。</p>
+          <p class="tap-hint" id="tapHint">点句子听发音</p>
         </article>
-
-        <div class="micro-flow" aria-label="今日练习步骤">
-          <button class="step-button" id="listenButton" type="button">
-            <span class="step-index">1</span>
-            <span>
-              <strong>听一句</strong>
-              <small id="listenHint">播放原声</small>
-            </span>
-          </button>
-          <button class="step-button" id="speakButton" type="button">
-            <span class="step-index">2</span>
-            <span>
-              <strong>说一遍</strong>
-              <small id="speakHint">录下自己的版本</small>
-            </span>
-          </button>
-          <button class="step-button complete" id="doneButton" type="button">
-            <span class="step-index">3</span>
-            <span>
-              <strong>完成</strong>
-              <small id="doneHint">今天到这里就好</small>
-            </span>
-          </button>
-        </div>
-
-        <section class="feedback" id="feedbackPanel" aria-live="polite">
-          <p class="feedback-label">今日唯一反馈</p>
-          <p id="feedbackText">先听，再说。只要开口，这次练习就成立。</p>
-        </section>
       </section>
 
       <section class="wallpaper" aria-labelledby="wallpaperTitle">
@@ -93,6 +65,6 @@
     </aside>
 
     <canvas id="wallpaperCanvas" width="1080" height="1920" hidden></canvas>
-    <script type="module" src="./src/app.js?v=6"></script>
+    <script type="module" src="./src/app.js?v=7"></script>
   </body>
 </html>

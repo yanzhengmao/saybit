@@ -47,24 +47,10 @@ const wallpapers = [
 const state = {
   phrase: getDailyPhrase(),
   wallpaper: wallpapers[dayIndex % wallpapers.length],
-  listened: false,
-  spoken: false,
-  done: false,
-  feedback: "",
+  isSpeaking: false,
   voice: null,
   deferredPrompt: null,
 };
-
-const recognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition
-    ? new (window.SpeechRecognition || window.webkitSpeechRecognition)()
-    : null;
-
-if (recognition) {
-  recognition.lang = "en-US";
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-}
 
 function getDailyPhrase() {
   return phrases[dayIndex % phrases.length];
@@ -92,24 +78,8 @@ function render() {
   $("#wallpaperCn").textContent = state.phrase.translation;
   $("#wallpaperPreview").dataset.wallpaper = state.wallpaper.name;
   $("#wallpaperImage").src = state.wallpaper.src;
-
-  $("#listenHint").textContent = state.listened ? "已经听过" : "播放原声";
-  $("#speakHint").textContent = state.spoken ? "已经开口" : "录下自己的版本";
-  $("#doneHint").textContent = state.done ? "明天再来" : "今天到这里就好";
-
-  $("#listenButton").classList.toggle("done", state.listened);
-  $("#speakButton").classList.toggle("done", state.spoken);
-  $("#doneButton").classList.toggle("done", state.done);
-
-  if (state.feedback) {
-    $("#feedbackText").textContent = state.feedback;
-  } else if (state.done) {
-    $("#feedbackText").textContent = `很好，今天只带走一句：${state.phrase.phrase}`;
-  } else if (state.spoken) {
-    $("#feedbackText").textContent = state.phrase.tip;
-  } else if (state.listened) {
-    $("#feedbackText").textContent = "现在照着说一遍。不求完美，只求真的发出声音。";
-  }
+  $("#tapHint").textContent = state.isSpeaking ? "正在播放" : "点句子听发音";
+  $("#phrasePanel").classList.toggle("speaking", state.isSpeaking);
 }
 
 function setupIosInstallHint() {
@@ -135,12 +105,11 @@ function setupIosInstallHint() {
 
 function speakPhrase() {
   if (!window.speechSynthesis) {
-    state.feedback = "当前浏览器不支持朗读，可以先自己读一遍。";
+    $("#tapHint").textContent = "当前浏览器不支持朗读";
     render();
     return;
   }
 
-  state.feedback = "";
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(state.phrase.phrase);
   utterance.lang = "en-US";
@@ -148,9 +117,19 @@ function speakPhrase() {
   utterance.rate = 0.76;
   utterance.pitch = 1.04;
   utterance.volume = 1;
+  utterance.addEventListener("start", () => {
+    state.isSpeaking = true;
+    render();
+  });
+  utterance.addEventListener("end", () => {
+    state.isSpeaking = false;
+    render();
+  });
+  utterance.addEventListener("error", () => {
+    state.isSpeaking = false;
+    $("#tapHint").textContent = "播放失败，再点一次试试";
+  });
   window.speechSynthesis.speak(utterance);
-  state.listened = true;
-  render();
 }
 
 function chooseVoice() {
@@ -180,36 +159,6 @@ function chooseVoice() {
     null;
 
   return state.voice;
-}
-
-function startSpeaking() {
-  state.listened = true;
-  state.feedback = "";
-
-  if (!recognition) {
-    state.spoken = true;
-    state.feedback = state.phrase.tip;
-    render();
-    return;
-  }
-
-  state.feedback = "正在听你说。说完后停一下即可。";
-  render();
-  recognition.start();
-}
-
-function finishToday() {
-  state.done = true;
-  state.feedback = "";
-  localStorage.setItem(
-    "one-sentence-progress",
-    JSON.stringify({
-      date: new Date().toISOString().slice(0, 10),
-      phrase: state.phrase.phrase,
-      completedAt: new Date().toISOString(),
-    }),
-  );
-  render();
 }
 
 async function downloadWallpaper() {
@@ -263,25 +212,14 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, font) {
   });
 }
 
-$("#listenButton").addEventListener("click", speakPhrase);
-$("#speakButton").addEventListener("click", startSpeaking);
-$("#doneButton").addEventListener("click", finishToday);
+$("#phrasePanel").addEventListener("click", speakPhrase);
+$("#phrasePanel").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    speakPhrase();
+  }
+});
 $("#downloadWallpaper").addEventListener("click", downloadWallpaper);
-
-if (recognition) {
-  recognition.addEventListener("result", (event) => {
-    const transcript = event.results[0][0].transcript;
-    state.spoken = true;
-    state.feedback = `你说出了：${transcript}。${state.phrase.tip}`;
-    render();
-  });
-
-  recognition.addEventListener("error", () => {
-    state.spoken = true;
-    state.feedback = state.phrase.tip;
-    render();
-  });
-}
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();

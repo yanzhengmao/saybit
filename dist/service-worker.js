@@ -1,11 +1,11 @@
-const CACHE_NAME = "one-sentence-english-v6";
+const CACHE_NAME = "one-sentence-english-v7";
 const ASSETS = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./styles.css?v=6",
+  "./styles.css?v=7",
   "./manifest.webmanifest",
-  "./src/app.js?v=6",
+  "./src/app.js?v=7",
   "./src/phrases.js",
   "./assets/icon.svg",
   "./assets/apple-touch-icon.svg",
