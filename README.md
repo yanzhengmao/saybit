@@ -1,0 +1,62 @@
+# English Learning App
+
+面向中国成年英语学习者的产品探索项目。
+
+## 当前阶段
+
+已进入极简 MVP 原型阶段：每天一句地道英语，一听一说，完成当天最小口语练习。
+
+## 本地预览
+
+进入项目应用目录后启动静态服务器：
+
+```bash
+npm run serve
+```
+
+然后访问 `http://localhost:5173`。
+
+### 预览不同日期
+
+- 今天：`http://localhost:5173`
+- 明天：`http://localhost:5173?day=1`
+- 后天：`http://localhost:5173?day=2`
+- 昨天：`http://localhost:5173?day=-1`
+
+## MVP 原则
+
+- 不让用户选择今天学什么，系统直接给出一句。
+- 不做课程列表、背单词、排行榜、社区和复杂计划。
+- 免费用户每天完成一次完整练习。
+- 付费方向优先围绕“每日一句壁纸/桌面小组件/长期个性化记忆”，不锁住基础学习。
+
+## 文档
+
+- [竞品与市场调研](docs/competitive-research.md)
+- [Android 封闭测试计划](docs/android-closed-test-plan.md)
+- [iPhone Safari PWA 内测指南](docs/ios-pwa-test-guide.md)
+
+## Android 封闭测试打包
+
+当前项目已经接入 Capacitor，并生成了 `android/` 工程。
+
+本机还需要安装：
+
+- Android Studio
+- Android SDK
+- JDK，推荐使用 Android Studio 自带 JBR
+
+安装完成后运行：
+
+```bash
+npm run android:sync
+npm run android:open
+```
+
+在 Android Studio 中完成 Gradle Sync 后，可以先运行 Debug 包。准备上传 Google Play 封闭测试时，在 Android Studio 中执行：
+
+```text
+Build > Generate Signed App Bundle / APK > Android App Bundle
+```
+
+生成 `.aab` 后上传到 Google Play Console 的封闭测试轨道。

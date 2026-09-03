@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f6f0" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="一句英语" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="每天一句地道英语，一听一说，完成今天的最小口语练习。"
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" />
+    <link rel="stylesheet" href="./styles.css?v=6" />
+    <title>一句英语</title>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="daily" aria-labelledby="todayTitle">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="dateLabel">Today</p>
+            <h1 id="todayTitle">一句英语</h1>
+          </div>
+          <button class="icon-button" id="installButton" title="安装到桌面" aria-label="安装到桌面">
+            <span aria-hidden="true">+</span>
+          </button>
+        </header>
+
+        <article class="phrase-panel">
+          <p class="scenario" id="scenario">加载中...</p>
+          <p class="phrase" id="phrase">Just a second.</p>
+          <p class="translation" id="translation">稍等一下。</p>
+        </article>
+
+        <div class="micro-flow" aria-label="今日练习步骤">
+          <button class="step-button" id="listenButton" type="button">
+            <span class="step-index">1</span>
+            <span>
+              <strong>听一句</strong>
+              <small id="listenHint">播放原声</small>
+            </span>
+          </button>
+          <button class="step-button" id="speakButton" type="button">
+            <span class="step-index">2</span>
+            <span>
+              <strong>说一遍</strong>
+              <small id="speakHint">录下自己的版本</small>
+            </span>
+          </button>
+          <button class="step-button complete" id="doneButton" type="button">
+            <span class="step-index">3</span>
+            <span>
+              <strong>完成</strong>
+              <small id="doneHint">今天到这里就好</small>
+            </span>
+          </button>
+        </div>
+
+        <section class="feedback" id="feedbackPanel" aria-live="polite">
+          <p class="feedback-label">今日唯一反馈</p>
+          <p id="feedbackText">先听，再说。只要开口，这次练习就成立。</p>
+        </section>
+      </section>
+
+      <section class="wallpaper" aria-labelledby="wallpaperTitle">
+        <div class="wallpaper-preview" id="wallpaperPreview">
+          <img id="wallpaperImage" src="./assets/wallpaper-bg.png" alt="" />
+          <div class="wallpaper-copy">
+            <p>Today</p>
+            <strong id="wallpaperPhrase">I am working on it.</strong>
+            <span id="wallpaperCn">我正在处理。</span>
+          </div>
+        </div>
+        <div class="wallpaper-actions">
+          <div>
+            <p class="eyebrow">Wallpaper</p>
+            <h2 id="wallpaperTitle">每日一句壁纸</h2>
+          </div>
+          <button class="text-button" id="downloadWallpaper" type="button">导出</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="ios-install" id="iosInstall" aria-live="polite" hidden>
+      <button class="ios-install-close" id="iosInstallClose" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow">iPhone</p>
+      <p class="ios-install-title">添加到主屏幕</p>
+      <p class="ios-install-text">点 Safari 底部分享按钮，再选择“添加到主屏幕”。</p>
+    </aside>
+
+    <canvas id="wallpaperCanvas" width="1080" height="1920" hidden></canvas>
+    <script type="module" src="./src/app.js?v=6"></script>
+  </body>
+</html>
