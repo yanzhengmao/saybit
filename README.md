@@ -60,3 +60,19 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 ```
 
 生成 `.aab` 后上传到 Google Play Console 的封闭测试轨道。
+
+## Cloudflare Pages 部署
+
+生成静态产物：
+
+```bash
+npm run build
+```
+
+部署到 Cloudflare Pages：
+
+```bash
+npx wrangler pages deploy dist --project-name one-sentence-english
+```
+
+首次部署会要求登录 Cloudflare 账号。
