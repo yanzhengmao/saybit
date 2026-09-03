@@ -1,11 +1,11 @@
-const CACHE_NAME = "saybit-v8";
+const CACHE_NAME = "saybit-v9";
 const ASSETS = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./styles.css?v=8",
+  "./styles.css?v=9",
   "./manifest.webmanifest",
-  "./src/app.js?v=8",
+  "./src/app.js?v=9",
   "./src/phrases.js",
   "./assets/icon.svg",
   "./assets/apple-touch-icon.svg",

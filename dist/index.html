@@ -3,68 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f6f0" />
+    <meta name="theme-color" content="#20211d" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Saybit" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta
-      name="description"
-      content="每天一小句地道英语，点一下就听。"
-    />
+    <meta name="description" content="每天一小句地道英语，点一下就听。" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=8" />
+    <link rel="stylesheet" href="./styles.css?v=9" />
     <title>Saybit</title>
   </head>
   <body>
-    <main class="shell">
-      <section class="daily" aria-labelledby="todayTitle">
-        <header class="topbar">
+    <main class="wallpaper-page">
+      <section class="wallpaper-stage" id="wallpaperStage" aria-labelledby="phrase">
+        <img class="wallpaper-image" id="wallpaperImage" src="./assets/wallpaper-bg.png" alt="" />
+        <div class="wallpaper-shade"></div>
+
+        <header class="brand">
           <div>
-            <p class="eyebrow" id="dateLabel">Today</p>
-            <h1 id="todayTitle">Saybit</h1>
+            <p class="brand-name">Saybit</p>
+            <p class="date-label" id="dateLabel">Today</p>
           </div>
           <button class="icon-button" id="installButton" title="安装到桌面" aria-label="安装到桌面">
             <span aria-hidden="true">+</span>
           </button>
         </header>
 
-        <article class="phrase-panel" id="phrasePanel" role="button" tabindex="0" aria-label="播放今日英文句子">
-          <p class="scenario" id="scenario">加载中...</p>
-          <p class="phrase" id="phrase">Just a second.</p>
-          <p class="translation" id="translation">稍等一下。</p>
-          <p class="tap-hint" id="tapHint">点句子听发音</p>
-        </article>
-      </section>
+        <button class="phrase-button" id="phraseButton" type="button" aria-label="播放今日英文句子">
+          <span class="scenario" id="scenario">加载中...</span>
+          <strong class="phrase" id="phrase">Just a second.</strong>
+          <span class="translation" id="translation">稍等一下。</span>
+          <span class="tap-hint" id="tapHint">点句子听发音</span>
+        </button>
 
-      <section class="wallpaper" aria-labelledby="wallpaperTitle">
-        <div class="wallpaper-preview" id="wallpaperPreview">
-          <img id="wallpaperImage" src="./assets/wallpaper-bg.png" alt="" />
-          <div class="wallpaper-copy">
-            <p>Today</p>
-            <strong id="wallpaperPhrase">I am working on it.</strong>
-            <span id="wallpaperCn">我正在处理。</span>
-          </div>
-        </div>
-        <div class="wallpaper-actions">
-          <div>
-            <p class="eyebrow">Wallpaper</p>
-            <h2 id="wallpaperTitle">每日小句壁纸</h2>
-          </div>
-          <button class="text-button" id="downloadWallpaper" type="button">导出</button>
+        <div class="bottom-action">
+          <button class="download-button" id="downloadWallpaper" type="button">导出壁纸</button>
         </div>
       </section>
     </main>
 
     <aside class="ios-install" id="iosInstall" aria-live="polite" hidden>
       <button class="ios-install-close" id="iosInstallClose" type="button" aria-label="关闭">×</button>
-      <p class="eyebrow">iPhone</p>
+      <p class="install-label">iPhone</p>
       <p class="ios-install-title">添加到主屏幕</p>
-      <p class="ios-install-text">点 Safari 底部分享按钮，再选择“添加到主屏幕”。</p>
+      <p class="ios-install-text">点 Safari 的分享按钮，再选择“添加到主屏幕”。</p>
     </aside>
 
     <canvas id="wallpaperCanvas" width="1080" height="1920" hidden></canvas>
-    <script type="module" src="./src/app.js?v=8"></script>
+    <script type="module" src="./src/app.js?v=9"></script>
   </body>
 </html>

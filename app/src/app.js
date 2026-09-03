@@ -74,12 +74,9 @@ function render() {
   $("#scenario").textContent = state.phrase.scenario;
   $("#phrase").textContent = state.phrase.phrase;
   $("#translation").textContent = state.phrase.translation;
-  $("#wallpaperPhrase").textContent = state.phrase.phrase;
-  $("#wallpaperCn").textContent = state.phrase.translation;
-  $("#wallpaperPreview").dataset.wallpaper = state.wallpaper.name;
   $("#wallpaperImage").src = state.wallpaper.src;
   $("#tapHint").textContent = state.isSpeaking ? "正在播放" : "点句子听发音";
-  $("#phrasePanel").classList.toggle("speaking", state.isSpeaking);
+  $("#phraseButton").classList.toggle("speaking", state.isSpeaking);
 }
 
 function setupIosInstallHint() {
@@ -212,8 +209,8 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, font) {
   });
 }
 
-$("#phrasePanel").addEventListener("click", speakPhrase);
-$("#phrasePanel").addEventListener("keydown", (event) => {
+$("#phraseButton").addEventListener("click", speakPhrase);
+$("#phraseButton").addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     speakPhrase();
