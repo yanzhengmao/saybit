@@ -8,7 +8,7 @@
 - 已加入 Capacitor。
 - 已生成 Android 工程：`android/`。
 - App ID：`com.onesentence.english`。
-- App 名称：`一句英语`。
+- App 名称：`Saybit`。
 - Web 资产目录：`app/`。
 - 当前暂未接入 Google Play Billing。
 

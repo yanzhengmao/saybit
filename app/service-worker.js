@@ -1,11 +1,11 @@
-const CACHE_NAME = "one-sentence-english-v7";
+const CACHE_NAME = "saybit-v8";
 const ASSETS = [
   "./",
   "./index.html",
   "./privacy.html",
-  "./styles.css?v=7",
+  "./styles.css?v=8",
   "./manifest.webmanifest",
-  "./src/app.js?v=7",
+  "./src/app.js?v=8",
   "./src/phrases.js",
   "./assets/icon.svg",
   "./assets/apple-touch-icon.svg",

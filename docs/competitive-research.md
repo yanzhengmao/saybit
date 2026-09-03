@@ -780,6 +780,7 @@ iOS 正式上架前应注意：
 ### 17.13 里程碑：iPhone PWA 内测版可用
 
 > 达成时间：2026-09-03  
+> 产品名：Saybit  
 > 线上地址：`https://8e721355.one-sentence-english.pages.dev`  
 > 状态：已部署到 Cloudflare Pages，并成功通过 iPhone Safari 添加到主屏幕。
 

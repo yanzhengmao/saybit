@@ -1,7 +1,7 @@
 {
-  "name": "一句英语",
-  "short_name": "一句英语",
-  "description": "每天一句地道英语，一听一说，完成最小口语练习。",
+  "name": "Saybit",
+  "short_name": "Saybit",
+  "description": "每天一小句地道英语，点一下就听。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
