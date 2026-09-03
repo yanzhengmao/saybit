@@ -63,6 +63,18 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 
 ## Cloudflare Pages 部署
 
+当前部署地址：
+
+```text
+https://8e721355.one-sentence-english.pages.dev
+```
+
+项目默认地址：
+
+```text
+https://one-sentence-english.pages.dev
+```
+
 生成静态产物：
 
 ```bash
