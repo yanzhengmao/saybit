@@ -1,13 +1,13 @@
 {
   "name": "Saybit",
   "short_name": "Saybit",
-  "description": "每天一小句地道英语，点一下就听。",
+  "description": "每天一句想说出口的英语。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f6f0",
-  "theme_color": "#f7f6f0",
+  "background_color": "#20211d",
+  "theme_color": "#20211d",
   "icons": [
     {
       "src": "./assets/icon.svg",

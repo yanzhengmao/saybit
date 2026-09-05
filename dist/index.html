@@ -2,55 +2,24 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#20211d" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#315d4d" />
+    <meta name="description" content="Saybit - &#27599;&#22825;&#19968;&#21477;&#24819;&#35828;&#20986;&#21475;&#30340;&#33521;&#35821;&#12290;" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Saybit" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="description" content="每天一小句地道英语，点一下就听。" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Saybit - &#19968;&#21477;&#33521;&#35821;" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.json" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=10" />
-    <title>Saybit</title>
+    <link rel="stylesheet" href="./style.css" />
+    <title>Saybit - &#19968;&#21477;&#33521;&#35821;</title>
   </head>
   <body>
-    <main class="wallpaper-page">
-      <section class="wallpaper-stage" id="wallpaperStage" aria-labelledby="phrase">
-        <img class="wallpaper-image" id="wallpaperImage" src="./assets/wallpaper-desk-mobile.jpg" alt="" />
-        <div class="wallpaper-shade"></div>
-
-        <header class="brand">
-          <div>
-            <p class="brand-name">Saybit</p>
-            <p class="date-label" id="dateLabel">Today</p>
-          </div>
-          <button class="icon-button" id="installButton" title="安装到桌面" aria-label="安装到桌面">
-            <span aria-hidden="true">+</span>
-          </button>
-        </header>
-
-        <button class="phrase-button" id="phraseButton" type="button" aria-label="播放今日英文句子">
-          <span class="scenario" id="scenario">加载中...</span>
-          <strong class="phrase" id="phrase">Just a second.</strong>
-          <span class="translation" id="translation">稍等一下。</span>
-          <span class="tap-hint" id="tapHint">点句子听发音</span>
-        </button>
-
-        <div class="bottom-action">
-          <button class="download-button" id="downloadWallpaper" type="button">导出壁纸</button>
-        </div>
-      </section>
+    <main id="app" class="app-shell" aria-live="polite">
+      <section class="page"><p class="eyebrow">SAYBIT</p><h1>&#27491;&#22312;&#25171;&#24320;&#20170;&#26085;&#21477;&#23376;&#8230;</h1><p class="muted">&#22914;&#26524;&#39029;&#38754;&#38271;&#26102;&#38388;&#20572;&#30041;&#22312;&#36825;&#37324;&#65292;&#35831;&#21047;&#26032;&#21518;&#37325;&#35797;&#12290;</p></section>
     </main>
-
-    <aside class="ios-install" id="iosInstall" aria-live="polite" hidden>
-      <button class="ios-install-close" id="iosInstallClose" type="button" aria-label="关闭">×</button>
-      <p class="install-label">iPhone</p>
-      <p class="ios-install-title">添加到主屏幕</p>
-      <p class="ios-install-text">点 Safari 的分享按钮，再选择“添加到主屏幕”。</p>
-    </aside>
-
-    <canvas id="wallpaperCanvas" width="1080" height="1920" hidden></canvas>
-    <script type="module" src="./src/app.js?v=10"></script>
+    <canvas id="wallpaperCanvas" width="2532" height="1170" hidden></canvas>
+    <script src="./main.js?v=28"></script>
+    <script src="./wallpaper-templates.js?v=28"></script>
   </body>
 </html>

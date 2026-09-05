@@ -1,7 +1,7 @@
 {
   "name": "english-learning-app",
   "version": "1.0.0",
-  "description": "面向中国成年英语学习者的产品探索项目。",
+  "description": "每天一句想说出口的英语。",
   "private": true,
   "directories": {
     "doc": "docs"
@@ -14,7 +14,7 @@
     "android:open": "cap open android",
     "android:build:debug": "cd android && gradlew assembleDebug",
     "android:build:release": "cd android && gradlew bundleRelease",
-    "check": "node --check app/src/app.js && node --check app/src/phrases.js && node --check app/service-worker.js"
+    "check": "node --check app/main.js && node --check app/service-worker.js"
   },
   "keywords": [],
   "author": "",

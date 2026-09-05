@@ -1,0 +1,392 @@
+[
+  {
+    "id": "s01",
+    "en": "Could we revisit this tomorrow?",
+    "cn": "我们明天再重新讨论这个，可以吗？",
+    "scene": "职场会议",
+    "phrase": [
+      "revisit this"
+    ],
+    "formalVariant": "Would it be possible to revisit this tomorrow?",
+    "casualVariant": "Can we come back to this tomorrow?",
+    "transformHint": "替换 tomorrow 为 Friday 或 next week。",
+    "relatedSentenceId": "s02"
+  },
+  {
+    "id": "s02",
+    "en": "I’ll get back to you by Friday.",
+    "cn": "我会在周五前回复你。",
+    "scene": "职场会议",
+    "phrase": [
+      "get back to you"
+    ],
+    "formalVariant": "I will provide an update by Friday.",
+    "casualVariant": "I’ll let you know by Friday.",
+    "transformHint": "替换 Friday 为具体日期或时间。",
+    "relatedSentenceId": "s01"
+  },
+  {
+    "id": "s03",
+    "en": "Let’s align on the next steps.",
+    "cn": "我们对齐一下下一步吧。",
+    "scene": "职场会议",
+    "phrase": [
+      "align on"
+    ],
+    "formalVariant": "Let us confirm the next steps together.",
+    "casualVariant": "Let’s agree on what’s next.",
+    "transformHint": "替换 next steps 为 priorities 或 the timeline。",
+    "relatedSentenceId": "s04"
+  },
+  {
+    "id": "s04",
+    "en": "Could you clarify that point?",
+    "cn": "你可以澄清一下那一点吗？",
+    "scene": "职场会议",
+    "phrase": [
+      "clarify that point"
+    ],
+    "formalVariant": "Could you please clarify that point?",
+    "casualVariant": "What do you mean by that?",
+    "transformHint": "替换 point 为 detail 或 requirement。",
+    "relatedSentenceId": "s03"
+  },
+  {
+    "id": "s05",
+    "en": "I see your point, but I have one concern.",
+    "cn": "我明白你的观点，但我有一个担忧。",
+    "scene": "职场会议",
+    "phrase": [
+      "I see your point"
+    ],
+    "formalVariant": "I understand your perspective, but I have one concern.",
+    "casualVariant": "I get your point, but I’m a bit worried.",
+    "transformHint": "替换 concern 为 question 或 suggestion。",
+    "relatedSentenceId": "s06"
+  },
+  {
+    "id": "s06",
+    "en": "Let’s keep this focused for now.",
+    "cn": "我们现在先聚焦于这个问题。",
+    "scene": "职场会议",
+    "phrase": [
+      "keep this focused"
+    ],
+    "formalVariant": "Let us keep the discussion focused for now.",
+    "casualVariant": "Let’s stay focused for now.",
+    "transformHint": "替换 focused 为 brief 或 practical。",
+    "relatedSentenceId": "s05"
+  },
+  {
+    "id": "s07",
+    "en": "I’ll share the notes after the meeting.",
+    "cn": "我会在会后分享会议记录。",
+    "scene": "职场会议",
+    "phrase": [
+      "share the notes"
+    ],
+    "formalVariant": "I will distribute the meeting notes afterward.",
+    "casualVariant": "I’ll send the notes later.",
+    "transformHint": "替换 notes 为 slides 或 summary。",
+    "relatedSentenceId": "s08"
+  },
+  {
+    "id": "s08",
+    "en": "Thanks for flagging that.",
+    "cn": "谢谢你指出这一点。",
+    "scene": "职场会议",
+    "phrase": [
+      "flagging that"
+    ],
+    "formalVariant": "Thank you for bringing that to my attention.",
+    "casualVariant": "Thanks for pointing that out.",
+    "transformHint": "替换 that 为 issue 或 risk。",
+    "relatedSentenceId": "s07"
+  },
+  {
+    "id": "s09",
+    "en": "I’m excited about this opportunity.",
+    "cn": "我很期待这个机会。",
+    "scene": "面试",
+    "phrase": [
+      "excited about"
+    ],
+    "formalVariant": "I am very enthusiastic about this opportunity.",
+    "casualVariant": "I’m really excited about it.",
+    "transformHint": "替换 opportunity 为 role 或 project。",
+    "relatedSentenceId": "s10"
+  },
+  {
+    "id": "s10",
+    "en": "My experience fits this role well.",
+    "cn": "我的经历很适合这个职位。",
+    "scene": "面试",
+    "phrase": [
+      "fits this role"
+    ],
+    "formalVariant": "My experience is closely aligned with this role.",
+    "casualVariant": "My background is a good match for this role.",
+    "transformHint": "替换 experience 为 background 或 skills。",
+    "relatedSentenceId": "s11"
+  },
+  {
+    "id": "s11",
+    "en": "I’m comfortable working with different teams.",
+    "cn": "我擅长和不同团队合作。",
+    "scene": "面试",
+    "phrase": [
+      "comfortable working with"
+    ],
+    "formalVariant": "I am comfortable collaborating across teams.",
+    "casualVariant": "I work well with different teams.",
+    "transformHint": "替换 teams 为 clients 或 deadlines。",
+    "relatedSentenceId": "s12"
+  },
+  {
+    "id": "s12",
+    "en": "One strength I bring is clear communication.",
+    "cn": "我能带来的优势之一是沟通清晰。",
+    "scene": "面试",
+    "phrase": [
+      "bring is"
+    ],
+    "formalVariant": "One of my key strengths is clear communication.",
+    "casualVariant": "I’m good at making things clear.",
+    "transformHint": "替换 communication 为 planning 或 problem-solving。",
+    "relatedSentenceId": "s13"
+  },
+  {
+    "id": "s13",
+    "en": "Could you tell me more about the role?",
+    "cn": "可以再介绍一下这个职位吗？",
+    "scene": "面试",
+    "phrase": [
+      "tell me more"
+    ],
+    "formalVariant": "Could you please tell me more about the responsibilities of this role?",
+    "casualVariant": "What would I be doing day to day?",
+    "transformHint": "替换 role 为 team 或 onboarding。",
+    "relatedSentenceId": "s14"
+  },
+  {
+    "id": "s14",
+    "en": "What would success look like in this role?",
+    "cn": "这个职位怎样才算成功？",
+    "scene": "面试",
+    "phrase": [
+      "success look like"
+    ],
+    "formalVariant": "How would success be measured in this role?",
+    "casualVariant": "What does doing well look like here?",
+    "transformHint": "替换 role 为 project 或 first month。",
+    "relatedSentenceId": "s15"
+  },
+  {
+    "id": "s15",
+    "en": "I’d be happy to provide more details.",
+    "cn": "我很乐意提供更多细节。",
+    "scene": "面试",
+    "phrase": [
+      "provide more details"
+    ],
+    "formalVariant": "I would be pleased to provide further details.",
+    "casualVariant": "Happy to explain in more detail.",
+    "transformHint": "替换 details 为 examples 或 context。",
+    "relatedSentenceId": "s09"
+  },
+  {
+    "id": "s16",
+    "en": "Could I have a window seat, please?",
+    "cn": "可以给我一个靠窗的座位吗？",
+    "scene": "旅行",
+    "phrase": [
+      "window seat"
+    ],
+    "formalVariant": "Would it be possible to reserve a window seat?",
+    "casualVariant": "Can I get a window seat?",
+    "transformHint": "替换 window seat 为 aisle seat 或 quiet room。",
+    "relatedSentenceId": "s17"
+  },
+  {
+    "id": "s17",
+    "en": "Is there a direct train to the airport?",
+    "cn": "有直达机场的火车吗？",
+    "scene": "旅行",
+    "phrase": [
+      "direct train"
+    ],
+    "formalVariant": "Could you tell me whether there is a direct train to the airport?",
+    "casualVariant": "Does this train go straight to the airport?",
+    "transformHint": "替换 airport 为 city center 或 the hotel。",
+    "relatedSentenceId": "s18"
+  },
+  {
+    "id": "s18",
+    "en": "How long does the journey take?",
+    "cn": "这段路程需要多久？",
+    "scene": "旅行",
+    "phrase": [
+      "journey take"
+    ],
+    "formalVariant": "Approximately how long does the journey take?",
+    "casualVariant": "How long will it take?",
+    "transformHint": "替换 journey 为 bus ride 或 flight。",
+    "relatedSentenceId": "s19"
+  },
+  {
+    "id": "s19",
+    "en": "Where can I buy a travel card?",
+    "cn": "我在哪里可以买交通卡？",
+    "scene": "旅行",
+    "phrase": [
+      "buy a travel card"
+    ],
+    "formalVariant": "Where may I purchase a travel card?",
+    "casualVariant": "Where can I get a travel card?",
+    "transformHint": "替换 travel card 为 ticket 或 SIM card。",
+    "relatedSentenceId": "s20"
+  },
+  {
+    "id": "s20",
+    "en": "Could you recommend a local restaurant?",
+    "cn": "可以推荐一家当地餐厅吗？",
+    "scene": "旅行",
+    "phrase": [
+      "recommend a local restaurant"
+    ],
+    "formalVariant": "Could you recommend a good local restaurant?",
+    "casualVariant": "Do you know a good place to eat?",
+    "transformHint": "替换 restaurant 为 cafe 或 market。",
+    "relatedSentenceId": "s21"
+  },
+  {
+    "id": "s21",
+    "en": "Do you accept contactless payment?",
+    "cn": "你们接受非接触式支付吗？",
+    "scene": "旅行",
+    "phrase": [
+      "contactless payment"
+    ],
+    "formalVariant": "Do you accept contactless payments?",
+    "casualVariant": "Can I tap to pay?",
+    "transformHint": "替换 contactless payment 为 cash 或 credit card。",
+    "relatedSentenceId": "s22"
+  },
+  {
+    "id": "s22",
+    "en": "Could you take a photo for us?",
+    "cn": "可以帮我们拍张照片吗？",
+    "scene": "旅行",
+    "phrase": [
+      "take a photo"
+    ],
+    "formalVariant": "Would you mind taking a photo for us?",
+    "casualVariant": "Can you take a picture for us?",
+    "transformHint": "替换 us 为 me 或 my family。",
+    "relatedSentenceId": "s16"
+  },
+  {
+    "id": "s23",
+    "en": "Could you give me a moment to think?",
+    "cn": "可以给我一点时间想想吗？",
+    "scene": "日常聊天",
+    "phrase": [
+      "give me a moment"
+    ],
+    "formalVariant": "Could you give me a moment to consider that?",
+    "casualVariant": "Give me a second to think.",
+    "transformHint": "替换 think 为 check 或 decide。",
+    "relatedSentenceId": "s24"
+  },
+  {
+    "id": "s24",
+    "en": "That sounds good to me.",
+    "cn": "我觉得这样很好。",
+    "scene": "日常聊天",
+    "phrase": [
+      "sounds good to me"
+    ],
+    "formalVariant": "That proposal sounds good to me.",
+    "casualVariant": "Sounds good!",
+    "transformHint": "替换 good 为 reasonable 或 perfect。",
+    "relatedSentenceId": "s25"
+  },
+  {
+    "id": "s25",
+    "en": "I really appreciate your help.",
+    "cn": "我真的很感谢你的帮助。",
+    "scene": "日常聊天",
+    "phrase": [
+      "appreciate your help"
+    ],
+    "formalVariant": "I sincerely appreciate your assistance.",
+    "casualVariant": "Thanks, I really appreciate it.",
+    "transformHint": "替换 help 为 advice 或 time。",
+    "relatedSentenceId": "s26"
+  },
+  {
+    "id": "s26",
+    "en": "No worries, we can try again.",
+    "cn": "没关系，我们可以再试一次。",
+    "scene": "日常聊天",
+    "phrase": [
+      "try again"
+    ],
+    "formalVariant": "There is no problem; we can try again.",
+    "casualVariant": "No worries, let’s try again.",
+    "transformHint": "替换 again 为 later 或 tomorrow。",
+    "relatedSentenceId": "s27"
+  },
+  {
+    "id": "s27",
+    "en": "I’m not sure, but I can find out.",
+    "cn": "我不确定，但我可以查一下。",
+    "scene": "日常聊天",
+    "phrase": [
+      "find out"
+    ],
+    "formalVariant": "I am not certain, but I can find out.",
+    "casualVariant": "I’m not sure, but I’ll check.",
+    "transformHint": "替换 find out 为 ask someone 或 look it up。",
+    "relatedSentenceId": "s28"
+  },
+  {
+    "id": "s28",
+    "en": "I’ll keep you posted.",
+    "cn": "我会随时同步进展。",
+    "scene": "日常聊天",
+    "phrase": [
+      "keep you posted"
+    ],
+    "formalVariant": "I will keep you informed of any updates.",
+    "casualVariant": "I’ll keep you updated.",
+    "transformHint": "替换 posted 为 informed 或 updated。",
+    "relatedSentenceId": "s29"
+  },
+  {
+    "id": "s29",
+    "en": "I’m looking forward to hearing from you.",
+    "cn": "我期待收到你的回复。",
+    "scene": "日常聊天",
+    "phrase": [
+      "looking forward to"
+    ],
+    "formalVariant": "I look forward to hearing from you.",
+    "casualVariant": "Hope to hear from you soon.",
+    "transformHint": "替换 hearing from you 为 meeting you 或 your reply。",
+    "relatedSentenceId": "s30"
+  },
+  {
+    "id": "s30",
+    "en": "Let’s take it one step at a time.",
+    "cn": "我们一步一步来。",
+    "scene": "日常聊天",
+    "phrase": [
+      "one step at a time"
+    ],
+    "formalVariant": "Let us approach this one step at a time.",
+    "casualVariant": "Let’s take it step by step.",
+    "transformHint": "替换 this 为 the project 或 the process。",
+    "relatedSentenceId": "s01"
+  }
+]
