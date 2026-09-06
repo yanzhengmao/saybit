@@ -1,392 +1,557 @@
 [
   {
     "id": "s01",
-    "en": "Could we revisit this tomorrow?",
-    "cn": "我们明天再重新讨论这个，可以吗？",
+    "sceneId": "project-meeting",
     "scene": "职场会议",
-    "phrase": [
-      "revisit this"
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 1,
+    "sceneDuration": 7,
+    "promptCn": "周一的项目同步会上，你想主动询问大家目前进展如何。你会怎么说？",
+    "dialogue": [
+      { "speaker": "你", "role": "user", "en": "How's everything going?", "cn": "目前进展得怎么样？" },
+      { "speaker": "同事", "role": "partner", "en": "We're making good progress.", "cn": "我们的进展不错。" },
+      { "speaker": "你", "role": "user", "en": "Are we still on track?", "cn": "我们仍然按计划进行吗？" },
+      { "speaker": "同事", "role": "partner", "en": "Yes, everything is on schedule.", "cn": "是的，一切都按计划进行。" }
     ],
-    "formalVariant": "Would it be possible to revisit this tomorrow?",
-    "casualVariant": "Can we come back to this tomorrow?",
-    "transformHint": "替换 tomorrow 为 Friday 或 next week。",
+    "en": "How's everything going?",
+    "cn": "目前进展得怎么样？",
+    "dailyExpressions": [
+      { "en": "Any updates?", "cn": "有新进展吗？" },
+      { "en": "We're on track.", "cn": "我们进展正常。" }
+    ],
+    "phrase": ["how's ... going", "on track"],
+    "vocabulary": [
+      { "word": "progress", "meaning": "进度" },
+      { "word": "update", "meaning": "最新情况" },
+      { "word": "track", "meaning": "进展轨道" }
+    ],
+    "formalVariant": "How is the project progressing?",
+    "casualVariant": "How's it going?",
+    "transformHint": "将 everything 换成 the project 或 the launch。",
     "relatedSentenceId": "s02"
   },
   {
     "id": "s02",
-    "en": "I’ll get back to you by Friday.",
-    "cn": "我会在周五前回复你。",
+    "sceneId": "project-meeting",
     "scene": "职场会议",
-    "phrase": [
-      "get back to you"
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 2,
+    "sceneDuration": 7,
+    "promptCn": "同事询问能否按时交付，你想回答：“我们可以按计划在周五完成。”你会怎么说？",
+    "dialogue": [
+      { "speaker": "同事", "role": "partner", "en": "Are we still on schedule?", "cn": "我们还能按时完成吗？" },
+      { "speaker": "你", "role": "user", "en": "We're on track for Friday.", "cn": "我们可以按计划在周五完成。" },
+      { "speaker": "同事", "role": "partner", "en": "Great. Please keep me updated.", "cn": "很好，请随时告诉我进展。" },
+      { "speaker": "你", "role": "user", "en": "Sure, I'll keep you posted.", "cn": "好的，我会随时同步。" }
     ],
-    "formalVariant": "I will provide an update by Friday.",
-    "casualVariant": "I’ll let you know by Friday.",
-    "transformHint": "替换 Friday 为具体日期或时间。",
+    "en": "We're on track for Friday.",
+    "cn": "我们可以按计划在周五完成。",
+    "dailyExpressions": [
+      { "en": "We're making good progress.", "cn": "我们的进展不错。" },
+      { "en": "Everything is on schedule.", "cn": "一切都按计划进行。" }
+    ],
+    "phrase": ["on track for", "on schedule"],
+    "vocabulary": [
+      { "word": "schedule", "meaning": "计划；日程" },
+      { "word": "target", "meaning": "目标" },
+      { "word": "complete", "meaning": "完成" }
+    ],
+    "formalVariant": "The project remains on schedule for Friday.",
+    "casualVariant": "Friday still works for us.",
+    "transformHint": "将 Friday 换成具体日期或交付节点。",
     "relatedSentenceId": "s01"
   },
   {
     "id": "s03",
-    "en": "Let’s align on the next steps.",
-    "cn": "我们对齐一下下一步吧。",
+    "sceneId": "project-meeting",
     "scene": "职场会议",
-    "phrase": [
-      "align on"
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 3,
+    "sceneDuration": 7,
+    "promptCn": "任务比预计更复杂，你需要礼貌地告诉同事：“我还需要一点时间。”你会怎么说？",
+    "dialogue": [
+      { "speaker": "同事", "role": "partner", "en": "Will it be ready today?", "cn": "今天能准备好吗？" },
+      { "speaker": "你", "role": "user", "en": "I need a little more time.", "cn": "我还需要一点时间。" },
+      { "speaker": "同事", "role": "partner", "en": "How much time do you need?", "cn": "你需要多长时间？" },
+      { "speaker": "你", "role": "user", "en": "Could I have one more day?", "cn": "可以再给我一天吗？" }
     ],
-    "formalVariant": "Let us confirm the next steps together.",
-    "casualVariant": "Let’s agree on what’s next.",
-    "transformHint": "替换 next steps 为 priorities 或 the timeline。",
+    "en": "I need a little more time.",
+    "cn": "我还需要一点时间。",
+    "dailyExpressions": [
+      { "en": "I'm not quite done yet.", "cn": "我还没有完全做完。" },
+      { "en": "Could I have one more day?", "cn": "可以再给我一天吗？" }
+    ],
+    "phrase": ["need more time", "one more day"],
+    "vocabulary": [
+      { "word": "delay", "meaning": "延迟" },
+      { "word": "deadline", "meaning": "截止日期" },
+      { "word": "extend", "meaning": "延长" }
+    ],
+    "formalVariant": "I would appreciate a little more time to complete this.",
+    "casualVariant": "I just need a bit more time.",
+    "transformHint": "将 a little more time 换成 one more day 或 until Friday。",
     "relatedSentenceId": "s04"
   },
   {
     "id": "s04",
+    "sceneId": "project-meeting",
+    "scene": "职场会议",
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 4,
+    "sceneDuration": 7,
+    "promptCn": "会议中有一个要求没有听明白，你想请对方进一步说明。你会怎么说？",
+    "dialogue": [
+      { "speaker": "同事", "role": "partner", "en": "We should simplify the first step.", "cn": "我们应该简化第一步。" },
+      { "speaker": "你", "role": "user", "en": "Could you clarify that point?", "cn": "你可以说明一下那一点吗？" },
+      { "speaker": "同事", "role": "partner", "en": "Sure. We only need the basic version.", "cn": "当然，我们只需要基础版本。" },
+      { "speaker": "你", "role": "user", "en": "Could you give an example?", "cn": "可以举个例子吗？" }
+    ],
     "en": "Could you clarify that point?",
-    "cn": "你可以澄清一下那一点吗？",
-    "scene": "职场会议",
-    "phrase": [
-      "clarify that point"
+    "cn": "你可以说明一下那一点吗？",
+    "dailyExpressions": [
+      { "en": "What do you mean by that?", "cn": "你的意思是什么？" },
+      { "en": "Could you give an example?", "cn": "可以举个例子吗？" }
     ],
-    "formalVariant": "Could you please clarify that point?",
-    "casualVariant": "What do you mean by that?",
-    "transformHint": "替换 point 为 detail 或 requirement。",
-    "relatedSentenceId": "s03"
-  },
-  {
-    "id": "s05",
-    "en": "I see your point, but I have one concern.",
-    "cn": "我明白你的观点，但我有一个担忧。",
-    "scene": "职场会议",
-    "phrase": [
-      "I see your point"
+    "phrase": ["clarify that point", "give an example"],
+    "vocabulary": [
+      { "word": "clarify", "meaning": "说明清楚" },
+      { "word": "detail", "meaning": "细节" },
+      { "word": "example", "meaning": "例子" }
     ],
-    "formalVariant": "I understand your perspective, but I have one concern.",
-    "casualVariant": "I get your point, but I’m a bit worried.",
-    "transformHint": "替换 concern 为 question 或 suggestion。",
-    "relatedSentenceId": "s06"
-  },
-  {
-    "id": "s06",
-    "en": "Let’s keep this focused for now.",
-    "cn": "我们现在先聚焦于这个问题。",
-    "scene": "职场会议",
-    "phrase": [
-      "keep this focused"
-    ],
-    "formalVariant": "Let us keep the discussion focused for now.",
-    "casualVariant": "Let’s stay focused for now.",
-    "transformHint": "替换 focused 为 brief 或 practical。",
+    "formalVariant": "Could you please clarify that point for us?",
+    "casualVariant": "Could you explain that again?",
+    "transformHint": "将 point 换成 requirement、detail 或 concern。",
     "relatedSentenceId": "s05"
   },
   {
-    "id": "s07",
-    "en": "I’ll share the notes after the meeting.",
-    "cn": "我会在会后分享会议记录。",
+    "id": "s05",
+    "sceneId": "project-meeting",
     "scene": "职场会议",
-    "phrase": [
-      "share the notes"
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 5,
+    "sceneDuration": 7,
+    "promptCn": "你理解同事的方案，但对时间安排有顾虑。你想礼貌地表达不同意见。你会怎么说？",
+    "dialogue": [
+      { "speaker": "同事", "role": "partner", "en": "I think we can launch next week.", "cn": "我认为我们下周可以上线。" },
+      { "speaker": "你", "role": "user", "en": "I see your point, but I have one concern.", "cn": "我理解你的观点，但我有一个顾虑。" },
+      { "speaker": "同事", "role": "partner", "en": "What's your concern?", "cn": "你担心什么？" },
+      { "speaker": "你", "role": "user", "en": "I'm worried about the timing.", "cn": "我担心时间安排。" }
     ],
-    "formalVariant": "I will distribute the meeting notes afterward.",
-    "casualVariant": "I’ll send the notes later.",
-    "transformHint": "替换 notes 为 slides 或 summary。",
-    "relatedSentenceId": "s08"
+    "en": "I see your point, but I have one concern.",
+    "cn": "我理解你的观点，但我有一个顾虑。",
+    "dailyExpressions": [
+      { "en": "That makes sense.", "cn": "这很有道理。" },
+      { "en": "I'm worried about the timing.", "cn": "我担心时间安排。" }
+    ],
+    "phrase": ["see your point", "have a concern"],
+    "vocabulary": [
+      { "word": "concern", "meaning": "顾虑" },
+      { "word": "timing", "meaning": "时机；时间安排" },
+      { "word": "risk", "meaning": "风险" }
+    ],
+    "formalVariant": "I understand your perspective, but I have one concern.",
+    "casualVariant": "I get your point, but I'm a bit worried.",
+    "transformHint": "将 timing 换成 cost、quality 或 deadline。",
+    "relatedSentenceId": "s04"
   },
   {
-    "id": "s08",
-    "en": "Thanks for flagging that.",
-    "cn": "谢谢你指出这一点。",
+    "id": "s06",
+    "sceneId": "project-meeting",
     "scene": "职场会议",
-    "phrase": [
-      "flagging that"
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 6,
+    "sceneDuration": 7,
+    "promptCn": "会议快结束了，你想和大家确认接下来的安排。你会怎么说？",
+    "dialogue": [
+      { "speaker": "你", "role": "user", "en": "Let's agree on the next steps.", "cn": "我们确认一下接下来的安排吧。" },
+      { "speaker": "同事", "role": "partner", "en": "Good idea. What's the first step?", "cn": "好主意，第一步是什么？" },
+      { "speaker": "你", "role": "user", "en": "I'll update the timeline.", "cn": "我来更新时间表。" },
+      { "speaker": "同事", "role": "partner", "en": "Great. I'll prepare the notes.", "cn": "很好，我来准备记录。" }
     ],
-    "formalVariant": "Thank you for bringing that to my attention.",
-    "casualVariant": "Thanks for pointing that out.",
-    "transformHint": "替换 that 为 issue 或 risk。",
+    "en": "Let's agree on the next steps.",
+    "cn": "我们确认一下接下来的安排吧。",
+    "dailyExpressions": [
+      { "en": "What's the next step?", "cn": "下一步是什么？" },
+      { "en": "Who's taking this?", "cn": "这件事由谁负责？" }
+    ],
+    "phrase": ["agree on", "next steps"],
+    "vocabulary": [
+      { "word": "priority", "meaning": "优先事项" },
+      { "word": "action", "meaning": "行动事项" },
+      { "word": "owner", "meaning": "负责人" }
+    ],
+    "formalVariant": "Let us confirm the next steps and responsibilities.",
+    "casualVariant": "Let's decide what happens next.",
+    "transformHint": "将 next steps 换成 priorities 或 timeline。",
     "relatedSentenceId": "s07"
   },
   {
-    "id": "s09",
-    "en": "I’m excited about this opportunity.",
-    "cn": "我很期待这个机会。",
-    "scene": "面试",
-    "phrase": [
-      "excited about"
+    "id": "s07",
+    "sceneId": "project-meeting",
+    "scene": "职场会议",
+    "sceneTitle": "推进一个项目",
+    "sceneDay": 7,
+    "sceneDuration": 7,
+    "promptCn": "会议结束前，你想告诉大家会后会发送会议记录，并通过邮件继续跟进。你会怎么说？",
+    "dialogue": [
+      { "speaker": "同事", "role": "partner", "en": "Are we still on track for Friday?", "cn": "我们仍然可以按计划周五完成吗？" },
+      { "speaker": "你", "role": "user", "en": "Yes, but I have one concern about the timing.", "cn": "可以，但我对时间安排有一个顾虑。" },
+      { "speaker": "同事", "role": "partner", "en": "Let's agree on the next steps.", "cn": "我们确认一下接下来的安排吧。" },
+      { "speaker": "你", "role": "user", "en": "I'll update the timeline today.", "cn": "我今天会更新时间表。" },
+      { "speaker": "同事", "role": "partner", "en": "Perfect. Anything else?", "cn": "很好，还有其他事情吗？" },
+      { "speaker": "你", "role": "user", "en": "I'll send the notes after the meeting.", "cn": "我会在会后发送会议记录。" }
     ],
-    "formalVariant": "I am very enthusiastic about this opportunity.",
-    "casualVariant": "I’m really excited about it.",
-    "transformHint": "替换 opportunity 为 role 或 project。",
-    "relatedSentenceId": "s10"
+    "en": "I'll send the notes after the meeting.",
+    "cn": "我会在会后发送会议记录。",
+    "dailyExpressions": [
+      { "en": "I'll follow up by email.", "cn": "我会通过邮件跟进。" },
+      { "en": "Thanks, everyone.", "cn": "谢谢大家。" }
+    ],
+    "phrase": ["send the notes", "follow up"],
+    "vocabulary": [
+      { "word": "notes", "meaning": "会议记录" },
+      { "word": "summary", "meaning": "总结" },
+      { "word": "follow-up", "meaning": "后续跟进" }
+    ],
+    "formalVariant": "I will distribute the meeting notes afterward.",
+    "casualVariant": "I'll send the notes later.",
+    "transformHint": "将 notes 换成 summary、slides 或 action items。",
+    "relatedSentenceId": "s06"
+  },
+  {
+    "id": "s08",
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 1,
+    "sceneDuration": 7,
+    "en": "I have a reservation.",
+    "cn": "我有一个预订。",
+    "dailyExpressions": [
+      { "en": "It's under Chen.", "cn": "预订姓名是 Chen。" },
+      { "en": "Here's my passport.", "cn": "这是我的护照。" }
+    ],
+    "phrase": ["have a reservation", "under a name"],
+    "vocabulary": [
+      { "word": "reservation", "meaning": "预订" },
+      { "word": "passport", "meaning": "护照" },
+      { "word": "booking", "meaning": "预订记录" }
+    ],
+    "formalVariant": "I have a reservation under the name Chen.",
+    "casualVariant": "Hi, I booked a room.",
+    "transformHint": "将 Chen 换成自己的姓氏。",
+    "relatedSentenceId": "s09"
+  },
+  {
+    "id": "s09",
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 2,
+    "sceneDuration": 7,
+    "en": "Could I check in now?",
+    "cn": "我现在可以办理入住吗？",
+    "dailyExpressions": [
+      { "en": "Is the room ready?", "cn": "房间准备好了吗？" },
+      { "en": "Can I leave my bags here?", "cn": "我可以把行李寄存在这里吗？" }
+    ],
+    "phrase": ["check in", "leave my bags"],
+    "vocabulary": [
+      { "word": "available", "meaning": "可用的" },
+      { "word": "luggage", "meaning": "行李" },
+      { "word": "lobby", "meaning": "大堂" }
+    ],
+    "formalVariant": "Would it be possible to check in now?",
+    "casualVariant": "Can I check in early?",
+    "transformHint": "将 now 换成 early 或 before noon。",
+    "relatedSentenceId": "s08"
   },
   {
     "id": "s10",
-    "en": "My experience fits this role well.",
-    "cn": "我的经历很适合这个职位。",
-    "scene": "面试",
-    "phrase": [
-      "fits this role"
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 3,
+    "sceneDuration": 7,
+    "en": "Is breakfast included?",
+    "cn": "房费包含早餐吗？",
+    "dailyExpressions": [
+      { "en": "Where is breakfast served?", "cn": "早餐在哪里供应？" },
+      { "en": "What time does it start?", "cn": "早餐几点开始？" }
     ],
-    "formalVariant": "My experience is closely aligned with this role.",
-    "casualVariant": "My background is a good match for this role.",
-    "transformHint": "替换 experience 为 background 或 skills。",
+    "phrase": ["be included", "be served"],
+    "vocabulary": [
+      { "word": "included", "meaning": "包含在内的" },
+      { "word": "served", "meaning": "供应的" },
+      { "word": "buffet", "meaning": "自助餐" }
+    ],
+    "formalVariant": "Could you confirm whether breakfast is included?",
+    "casualVariant": "Does the room come with breakfast?",
+    "transformHint": "将 breakfast 换成 parking 或 Wi-Fi。",
     "relatedSentenceId": "s11"
   },
   {
     "id": "s11",
-    "en": "I’m comfortable working with different teams.",
-    "cn": "我擅长和不同团队合作。",
-    "scene": "面试",
-    "phrase": [
-      "comfortable working with"
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 4,
+    "sceneDuration": 7,
+    "en": "Could I get the Wi-Fi password?",
+    "cn": "可以告诉我 Wi-Fi 密码吗？",
+    "dailyExpressions": [
+      { "en": "The Wi-Fi isn't working.", "cn": "Wi-Fi 无法使用。" },
+      { "en": "Which network should I use?", "cn": "我应该连接哪个网络？" }
     ],
-    "formalVariant": "I am comfortable collaborating across teams.",
-    "casualVariant": "I work well with different teams.",
-    "transformHint": "替换 teams 为 clients 或 deadlines。",
-    "relatedSentenceId": "s12"
+    "phrase": ["get the password", "isn't working"],
+    "vocabulary": [
+      { "word": "password", "meaning": "密码" },
+      { "word": "network", "meaning": "网络" },
+      { "word": "connect", "meaning": "连接" }
+    ],
+    "formalVariant": "Could you please provide the Wi-Fi password?",
+    "casualVariant": "What's the Wi-Fi password?",
+    "transformHint": "将 Wi-Fi password 换成 room number 或 access code。",
+    "relatedSentenceId": "s10"
   },
   {
     "id": "s12",
-    "en": "One strength I bring is clear communication.",
-    "cn": "我能带来的优势之一是沟通清晰。",
-    "scene": "面试",
-    "phrase": [
-      "bring is"
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 5,
+    "sceneDuration": 7,
+    "en": "Could we have two more towels?",
+    "cn": "可以再给我们两条毛巾吗？",
+    "dailyExpressions": [
+      { "en": "We need some extra water.", "cn": "我们需要一些额外的水。" },
+      { "en": "Could you bring them up?", "cn": "可以送上来吗？" }
     ],
-    "formalVariant": "One of my key strengths is clear communication.",
-    "casualVariant": "I’m good at making things clear.",
-    "transformHint": "替换 communication 为 planning 或 problem-solving。",
+    "phrase": ["two more", "bring them up"],
+    "vocabulary": [
+      { "word": "towel", "meaning": "毛巾" },
+      { "word": "extra", "meaning": "额外的" },
+      { "word": "housekeeping", "meaning": "客房服务" }
+    ],
+    "formalVariant": "Could you please send two additional towels to our room?",
+    "casualVariant": "Can we get two more towels?",
+    "transformHint": "将 towels 换成 pillows、water 或 hangers。",
     "relatedSentenceId": "s13"
   },
   {
     "id": "s13",
-    "en": "Could you tell me more about the role?",
-    "cn": "可以再介绍一下这个职位吗？",
-    "scene": "面试",
-    "phrase": [
-      "tell me more"
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 6,
+    "sceneDuration": 7,
+    "en": "The air conditioner isn't working.",
+    "cn": "空调无法正常工作。",
+    "dailyExpressions": [
+      { "en": "Could someone take a look?", "cn": "可以请人来看一下吗？" },
+      { "en": "Could we change rooms?", "cn": "我们可以换房间吗？" }
     ],
-    "formalVariant": "Could you please tell me more about the responsibilities of this role?",
-    "casualVariant": "What would I be doing day to day?",
-    "transformHint": "替换 role 为 team 或 onboarding。",
-    "relatedSentenceId": "s14"
+    "phrase": ["isn't working", "take a look"],
+    "vocabulary": [
+      { "word": "conditioner", "meaning": "调节设备" },
+      { "word": "repair", "meaning": "维修" },
+      { "word": "change", "meaning": "更换" }
+    ],
+    "formalVariant": "The air conditioner does not appear to be working.",
+    "casualVariant": "The AC isn't working.",
+    "transformHint": "将 air conditioner 换成 shower、light 或 TV。",
+    "relatedSentenceId": "s12"
   },
   {
     "id": "s14",
-    "en": "What would success look like in this role?",
-    "cn": "这个职位怎样才算成功？",
-    "scene": "面试",
-    "phrase": [
-      "success look like"
+    "sceneId": "hotel-stay",
+    "scene": "旅行住宿",
+    "sceneTitle": "完成酒店入住",
+    "sceneDay": 7,
+    "sceneDuration": 7,
+    "en": "What time is check-out?",
+    "cn": "退房时间是几点？",
+    "dailyExpressions": [
+      { "en": "Could I check out late?", "cn": "我可以延迟退房吗？" },
+      { "en": "Can you store my luggage?", "cn": "可以帮我寄存行李吗？" }
     ],
-    "formalVariant": "How would success be measured in this role?",
-    "casualVariant": "What does doing well look like here?",
-    "transformHint": "替换 role 为 project 或 first month。",
-    "relatedSentenceId": "s15"
+    "phrase": ["check out", "store my luggage"],
+    "vocabulary": [
+      { "word": "check-out", "meaning": "退房" },
+      { "word": "late", "meaning": "延迟的" },
+      { "word": "store", "meaning": "寄存" }
+    ],
+    "formalVariant": "Could you tell me the check-out time?",
+    "casualVariant": "When do I need to check out?",
+    "transformHint": "将 late 换成 at noon 或 at 2 p.m.。",
+    "relatedSentenceId": "s13"
   },
   {
     "id": "s15",
-    "en": "I’d be happy to provide more details.",
-    "cn": "我很乐意提供更多细节。",
-    "scene": "面试",
-    "phrase": [
-      "provide more details"
+    "sceneId": "weekend-plans",
+    "scene": "日常聊天",
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 1,
+    "sceneDuration": 7,
+    "en": "Are you free this weekend?",
+    "cn": "你这周末有空吗？",
+    "dailyExpressions": [
+      { "en": "Do you have any plans?", "cn": "你有什么安排吗？" },
+      { "en": "What are you up to?", "cn": "你准备做什么？" }
     ],
-    "formalVariant": "I would be pleased to provide further details.",
-    "casualVariant": "Happy to explain in more detail.",
-    "transformHint": "替换 details 为 examples 或 context。",
-    "relatedSentenceId": "s09"
+    "phrase": ["be free", "have plans"],
+    "vocabulary": [
+      { "word": "weekend", "meaning": "周末" },
+      { "word": "plan", "meaning": "安排" },
+      { "word": "available", "meaning": "有空的" }
+    ],
+    "formalVariant": "Are you available this weekend?",
+    "casualVariant": "Free this weekend?",
+    "transformHint": "将 this weekend 换成 tonight 或 Friday evening。",
+    "relatedSentenceId": "s16"
   },
   {
     "id": "s16",
-    "en": "Could I have a window seat, please?",
-    "cn": "可以给我一个靠窗的座位吗？",
-    "scene": "旅行",
-    "phrase": [
-      "window seat"
+    "sceneId": "weekend-plans",
+    "scene": "日常聊天",
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 2,
+    "sceneDuration": 7,
+    "en": "Do you want to grab coffee?",
+    "cn": "你想一起喝杯咖啡吗？",
+    "dailyExpressions": [
+      { "en": "Want to get lunch?", "cn": "想一起吃午饭吗？" },
+      { "en": "Let's hang out.", "cn": "我们一起出去玩吧。" }
     ],
-    "formalVariant": "Would it be possible to reserve a window seat?",
-    "casualVariant": "Can I get a window seat?",
-    "transformHint": "替换 window seat 为 aisle seat 或 quiet room。",
-    "relatedSentenceId": "s17"
+    "phrase": ["grab coffee", "hang out"],
+    "vocabulary": [
+      { "word": "grab", "meaning": "顺便去吃或喝" },
+      { "word": "coffee", "meaning": "咖啡" },
+      { "word": "lunch", "meaning": "午饭" }
+    ],
+    "formalVariant": "Would you like to meet for coffee?",
+    "casualVariant": "Want to grab a coffee?",
+    "transformHint": "将 coffee 换成 lunch、dinner 或 a drink。",
+    "relatedSentenceId": "s15"
   },
   {
     "id": "s17",
-    "en": "Is there a direct train to the airport?",
-    "cn": "有直达机场的火车吗？",
-    "scene": "旅行",
-    "phrase": [
-      "direct train"
+    "sceneId": "weekend-plans",
+    "scene": "日常聊天",
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 3,
+    "sceneDuration": 7,
+    "en": "What time works for you?",
+    "cn": "你什么时间方便？",
+    "dailyExpressions": [
+      { "en": "How about three?", "cn": "三点怎么样？" },
+      { "en": "I'm free after lunch.", "cn": "午饭后我有空。" }
     ],
-    "formalVariant": "Could you tell me whether there is a direct train to the airport?",
-    "casualVariant": "Does this train go straight to the airport?",
-    "transformHint": "替换 airport 为 city center 或 the hotel。",
+    "phrase": ["work for you", "how about"],
+    "vocabulary": [
+      { "word": "time", "meaning": "时间" },
+      { "word": "after", "meaning": "在……之后" },
+      { "word": "around", "meaning": "大约" }
+    ],
+    "formalVariant": "What time would be convenient for you?",
+    "casualVariant": "What time suits you?",
+    "transformHint": "将 three 换成具体时间，将 lunch 换成 work。",
     "relatedSentenceId": "s18"
   },
   {
     "id": "s18",
-    "en": "How long does the journey take?",
-    "cn": "这段路程需要多久？",
-    "scene": "旅行",
-    "phrase": [
-      "journey take"
+    "sceneId": "weekend-plans",
+    "scene": "日常聊天",
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 4,
+    "sceneDuration": 7,
+    "en": "Where should we meet?",
+    "cn": "我们应该在哪里见面？",
+    "dailyExpressions": [
+      { "en": "Let's meet at the station.", "cn": "我们在车站见吧。" },
+      { "en": "I'll send you the location.", "cn": "我把位置发给你。" }
     ],
-    "formalVariant": "Approximately how long does the journey take?",
-    "casualVariant": "How long will it take?",
-    "transformHint": "替换 journey 为 bus ride 或 flight。",
-    "relatedSentenceId": "s19"
+    "phrase": ["where should we", "send the location"],
+    "vocabulary": [
+      { "word": "meet", "meaning": "见面" },
+      { "word": "station", "meaning": "车站" },
+      { "word": "location", "meaning": "位置" }
+    ],
+    "formalVariant": "Where would you prefer to meet?",
+    "casualVariant": "Where should we meet up?",
+    "transformHint": "将 station 换成 cafe、entrance 或 your office。",
+    "relatedSentenceId": "s17"
   },
   {
     "id": "s19",
-    "en": "Where can I buy a travel card?",
-    "cn": "我在哪里可以买交通卡？",
-    "scene": "旅行",
-    "phrase": [
-      "buy a travel card"
+    "sceneId": "weekend-plans",
+    "scene": "日常聊天",
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 5,
+    "sceneDuration": 7,
+    "en": "I'm running a little late.",
+    "cn": "我可能会晚一点到。",
+    "dailyExpressions": [
+      { "en": "I'll be there in ten minutes.", "cn": "我十分钟后到。" },
+      { "en": "Sorry to keep you waiting.", "cn": "抱歉让你久等了。" }
     ],
-    "formalVariant": "Where may I purchase a travel card?",
-    "casualVariant": "Where can I get a travel card?",
-    "transformHint": "替换 travel card 为 ticket 或 SIM card。",
+    "phrase": ["run late", "keep you waiting"],
+    "vocabulary": [
+      { "word": "late", "meaning": "迟到的" },
+      { "word": "minute", "meaning": "分钟" },
+      { "word": "waiting", "meaning": "等待" }
+    ],
+    "formalVariant": "I apologize, but I am running slightly late.",
+    "casualVariant": "I'm a bit late—sorry!",
+    "transformHint": "将 ten minutes 换成真实预计到达时间。",
     "relatedSentenceId": "s20"
   },
   {
     "id": "s20",
-    "en": "Could you recommend a local restaurant?",
-    "cn": "可以推荐一家当地餐厅吗？",
-    "scene": "旅行",
-    "phrase": [
-      "recommend a local restaurant"
+    "sceneId": "weekend-plans",
+    "scene": "日常聊天",
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 6,
+    "sceneDuration": 7,
+    "en": "Would you like anything else?",
+    "cn": "你还想要点别的吗？",
+    "dailyExpressions": [
+      { "en": "I'm good, thanks.", "cn": "我不用了，谢谢。" },
+      { "en": "Let's get one to share.", "cn": "我们点一份一起吃吧。" }
     ],
-    "formalVariant": "Could you recommend a good local restaurant?",
-    "casualVariant": "Do you know a good place to eat?",
-    "transformHint": "替换 restaurant 为 cafe 或 market。",
+    "phrase": ["anything else", "one to share"],
+    "vocabulary": [
+      { "word": "else", "meaning": "其他的" },
+      { "word": "share", "meaning": "分享" },
+      { "word": "order", "meaning": "点餐" }
+    ],
+    "formalVariant": "Is there anything else you would like?",
+    "casualVariant": "Want anything else?",
+    "transformHint": "将 anything else 换成 another drink 或 some dessert。",
     "relatedSentenceId": "s21"
   },
   {
     "id": "s21",
-    "en": "Do you accept contactless payment?",
-    "cn": "你们接受非接触式支付吗？",
-    "scene": "旅行",
-    "phrase": [
-      "contactless payment"
-    ],
-    "formalVariant": "Do you accept contactless payments?",
-    "casualVariant": "Can I tap to pay?",
-    "transformHint": "替换 contactless payment 为 cash 或 credit card。",
-    "relatedSentenceId": "s22"
-  },
-  {
-    "id": "s22",
-    "en": "Could you take a photo for us?",
-    "cn": "可以帮我们拍张照片吗？",
-    "scene": "旅行",
-    "phrase": [
-      "take a photo"
-    ],
-    "formalVariant": "Would you mind taking a photo for us?",
-    "casualVariant": "Can you take a picture for us?",
-    "transformHint": "替换 us 为 me 或 my family。",
-    "relatedSentenceId": "s16"
-  },
-  {
-    "id": "s23",
-    "en": "Could you give me a moment to think?",
-    "cn": "可以给我一点时间想想吗？",
+    "sceneId": "weekend-plans",
     "scene": "日常聊天",
-    "phrase": [
-      "give me a moment"
+    "sceneTitle": "约朋友周末见面",
+    "sceneDay": 7,
+    "sceneDuration": 7,
+    "en": "I had a really good time.",
+    "cn": "我今天过得很开心。",
+    "dailyExpressions": [
+      { "en": "We should do this again.", "cn": "我们下次再约。" },
+      { "en": "Text me when you get home.", "cn": "到家后给我发消息。" }
     ],
-    "formalVariant": "Could you give me a moment to consider that?",
-    "casualVariant": "Give me a second to think.",
-    "transformHint": "替换 think 为 check 或 decide。",
-    "relatedSentenceId": "s24"
-  },
-  {
-    "id": "s24",
-    "en": "That sounds good to me.",
-    "cn": "我觉得这样很好。",
-    "scene": "日常聊天",
-    "phrase": [
-      "sounds good to me"
+    "phrase": ["have a good time", "do this again"],
+    "vocabulary": [
+      { "word": "time", "meaning": "时光；体验" },
+      { "word": "again", "meaning": "再次" },
+      { "word": "text", "meaning": "发消息" }
     ],
-    "formalVariant": "That proposal sounds good to me.",
-    "casualVariant": "Sounds good!",
-    "transformHint": "替换 good 为 reasonable 或 perfect。",
-    "relatedSentenceId": "s25"
-  },
-  {
-    "id": "s25",
-    "en": "I really appreciate your help.",
-    "cn": "我真的很感谢你的帮助。",
-    "scene": "日常聊天",
-    "phrase": [
-      "appreciate your help"
-    ],
-    "formalVariant": "I sincerely appreciate your assistance.",
-    "casualVariant": "Thanks, I really appreciate it.",
-    "transformHint": "替换 help 为 advice 或 time。",
-    "relatedSentenceId": "s26"
-  },
-  {
-    "id": "s26",
-    "en": "No worries, we can try again.",
-    "cn": "没关系，我们可以再试一次。",
-    "scene": "日常聊天",
-    "phrase": [
-      "try again"
-    ],
-    "formalVariant": "There is no problem; we can try again.",
-    "casualVariant": "No worries, let’s try again.",
-    "transformHint": "替换 again 为 later 或 tomorrow。",
-    "relatedSentenceId": "s27"
-  },
-  {
-    "id": "s27",
-    "en": "I’m not sure, but I can find out.",
-    "cn": "我不确定，但我可以查一下。",
-    "scene": "日常聊天",
-    "phrase": [
-      "find out"
-    ],
-    "formalVariant": "I am not certain, but I can find out.",
-    "casualVariant": "I’m not sure, but I’ll check.",
-    "transformHint": "替换 find out 为 ask someone 或 look it up。",
-    "relatedSentenceId": "s28"
-  },
-  {
-    "id": "s28",
-    "en": "I’ll keep you posted.",
-    "cn": "我会随时同步进展。",
-    "scene": "日常聊天",
-    "phrase": [
-      "keep you posted"
-    ],
-    "formalVariant": "I will keep you informed of any updates.",
-    "casualVariant": "I’ll keep you updated.",
-    "transformHint": "替换 posted 为 informed 或 updated。",
-    "relatedSentenceId": "s29"
-  },
-  {
-    "id": "s29",
-    "en": "I’m looking forward to hearing from you.",
-    "cn": "我期待收到你的回复。",
-    "scene": "日常聊天",
-    "phrase": [
-      "looking forward to"
-    ],
-    "formalVariant": "I look forward to hearing from you.",
-    "casualVariant": "Hope to hear from you soon.",
-    "transformHint": "替换 hearing from you 为 meeting you 或 your reply。",
-    "relatedSentenceId": "s30"
-  },
-  {
-    "id": "s30",
-    "en": "Let’s take it one step at a time.",
-    "cn": "我们一步一步来。",
-    "scene": "日常聊天",
-    "phrase": [
-      "one step at a time"
-    ],
-    "formalVariant": "Let us approach this one step at a time.",
-    "casualVariant": "Let’s take it step by step.",
-    "transformHint": "替换 this 为 the project 或 the process。",
-    "relatedSentenceId": "s01"
+    "formalVariant": "I really enjoyed spending time together.",
+    "casualVariant": "I had a great time!",
+    "transformHint": "将 good 换成 great、lovely 或 wonderful。",
+    "relatedSentenceId": "s20"
   }
 ]

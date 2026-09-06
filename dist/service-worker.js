@@ -1,9 +1,9 @@
-const CACHE_NAME = "saybit-static-v28";
+const CACHE_NAME = "saybit-static-v31";
 const ASSETS = [
   "./",
   "./index.html",
-  "./main.js?v=28",
-  "./wallpaper-templates.js?v=28",
+  "./main.js?v=31",
+  "./wallpaper-templates.js?v=31",
   "./style.css",
   "./manifest.json",
   "./sentences.json",

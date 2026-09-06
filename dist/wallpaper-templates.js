@@ -60,8 +60,12 @@ document.addEventListener(
       const response = await fetch("./sentences.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`sentences.json HTTP ${response.status}`);
       const sentences = await response.json();
-      const day = Math.floor(Date.now() / 86400000);
-      const sentence = sentences[((day % sentences.length) + sentences.length) % sentences.length];
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
+      const start = localStorage.getItem("saybit-program-start") || today;
+      const todayTime = new Date(`${today}T00:00:00+08:00`).getTime();
+      const startTime = new Date(`${start}T00:00:00+08:00`).getTime();
+      const day = Math.max(0, Math.floor((todayTime - startTime) / 86400000));
+      const sentence = sentences[day % sentences.length];
       const canvas = document.createElement("canvas");
       canvas.width = 2532;
       canvas.height = 1170;
