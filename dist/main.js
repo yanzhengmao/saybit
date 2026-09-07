@@ -19,6 +19,7 @@ let recordingChunks = [];
 let recordingUrl = null;
 let loadedVoices = [];
 let activeStudyTab = "learn";
+let pendingReviewTarget = null;
 const learningSteps = new Map(readJson("saybit-learning-steps", []).filter(item => Array.isArray(item) && Number.isInteger(item[1]) && item[1]>=0 && item[1]<=4));
 const directoryStates = new Map();
 const assessments = new Map();
@@ -232,10 +233,12 @@ function renderDialogue(sentence) {
             <span>${escapeHtml(line.cn)}</span>
           </div>
           ${renderLineFavorite(line.en, line.cn, `${sentence.sceneTitle} · 对话`)}
-          <button data-action="dialogue-tts" data-text="${escapeHtml(line.en)}" data-role="${escapeHtml(line.role)}" class="line-action">▶ 播放</button>
-          ${line.role === "user"
-            ? '<button data-action="record" class="line-action">● 跟读录音</button>'
-            : ""}
+          <div class="dialogue-actions">
+            <button data-action="dialogue-tts" data-text="${escapeHtml(line.en)}" data-role="${escapeHtml(line.role)}" class="line-action">▶ 播放</button>
+            ${line.role === "user"
+              ? '<button data-action="record" class="line-action">● 跟读录音</button>'
+              : ""}
+          </div>
         </li>
       `,
     )
@@ -415,7 +418,7 @@ function renderFavorites() {
                   </div>
                   <div class="favorite-actions">
                     <button data-action="favorite-tts" data-text="${escapeHtml(sentence.en)}">▶ 听</button>
-                    ${sentence.sentenceId ? `<button data-action="review" data-id="${escapeHtml(sentence.sentenceId)}">回到原课</button>` : ""}
+                    ${sentence.sentenceId ? `<button data-action="review" data-id="${escapeHtml(sentence.sentenceId)}" data-source="${escapeHtml(sentence.source || "")}" data-personal-id="${escapeHtml(sentence.personalAnswerId || "")}" data-en="${escapeHtml(sentence.en)}" data-step="${sentence.source === "personal-answer" || /(?:能回答|说自然|有个性|继续回答)/.test(sentence.context || "") ? 1 : /对话/.test(sentence.context || "") ? 2 : 0}">回到原课</button>` : ""}
                     <button data-action="remove-favorite-line" data-en="${escapeHtml(sentence.en)}" data-id="${escapeHtml(sentence.sentenceId || "")}">取消收藏</button>
                   </div>
                 </article>
@@ -520,6 +523,20 @@ function render() {
     if (directoryStates.has(key)) el.open = directoryStates.get(key);
     el.addEventListener("toggle", () => directoryStates.set(key, el.open));
   });
+  if (pendingReviewTarget && location.hash !== "#history" && location.hash !== "#favorites") {
+    const target = pendingReviewTarget;
+    pendingReviewTarget = null;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      let element = target.personalId
+        ? document.querySelector(`[data-personal-id="${CSS.escape(target.personalId)}"]`)
+        : [...document.querySelectorAll(".answer-card, .lesson-dialogue li, .hero-card")]
+          .find((item) => item.querySelector("strong")?.textContent.trim() === target.en);
+      if (!element) element = document.querySelector(".answer-list, .lesson-page");
+      element?.closest(".personal-answer-group")?.classList.add("show-all");
+      element?.classList.add("review-focus");
+      element?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+  }
   if (location.hash !== "#history" && location.hash !== "#favorites") {
     const card = document.querySelector(".study-card");
     card.insertAdjacentHTML("afterbegin", `<div class="practice-tools"><button data-action="today-return">返回今日${dayNumber() >= sentences.length ? " · 复习轮次" : ""}</button><label>慢速 <input type="checkbox" data-action="slow" ${localStorage.getItem(keys.slow)==="true"?"checked":""}></label></div>`);
@@ -810,7 +827,8 @@ document.addEventListener("click", (event) => {
     reviewSentenceId = button.dataset.id;
     assessments.delete(reviewSentenceId);
     activeStudyTab = "learn";
-    learningSteps.set(reviewSentenceId, 0);
+    learningSteps.set(reviewSentenceId, Number(button.dataset.step || 0));
+    pendingReviewTarget = { personalId: button.dataset.personalId || "", en: button.dataset.en || "" };
     if (location.hash === "#today") {
       render();
     } else {

@@ -9,12 +9,13 @@
   "scripts": {
     "build": "node scripts/build-static.js",
     "serve": "python -m http.server 5173 --directory app",
+    "dev:ai": "npm run build && npx wrangler pages dev dist --ai AI",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:build:debug": "cd android && gradlew assembleDebug",
     "android:build:release": "cd android && gradlew bundleRelease",
-    "check": "node --check app/main.js && node --check app/service-worker.js"
+    "check": "node --check app/main.js && node --check app/personal-answers.js && node --check app/service-worker.js && node scripts/check-personal-answers.cjs && node scripts/check-translate-api.mjs"
   },
   "keywords": [],
   "author": "",
