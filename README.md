@@ -35,11 +35,12 @@ npm run serve
 
 ## 文档
 
-- [开发记录与部署状态](docs/development-log.md)
-
-- [竞品与市场调研](docs/competitive-research.md)
+- [当前进度与开发记录](docs/development-log.md)
+- [产品定位与设计规则](docs/competitive-research.md)
 - [Android 封闭测试计划](docs/android-closed-test-plan.md)
 - [iPhone Safari PWA 内测指南](docs/ios-pwa-test-guide.md)
+
+以上文档只维护当前有效状态；废弃方案仅保留一句话说明。事实冲突时，以当前代码、README 和开发记录中的当前版本为准。
 
 ## Android 封闭测试打包
 
@@ -74,12 +75,6 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 https://4645ab0e.one-sentence-english.pages.dev
 ```
 
-历史部署地址：
-
-```text
-https://8e721355.one-sentence-english.pages.dev
-```
-
 项目默认地址：
 
 ```text
@@ -112,6 +107,6 @@ npm run build
 
 `app/main.js` 实现页面与交互；`app/sentences.json` 保留基础场景内容；`app/course-alignment.js` 提供目标问答和词汇，启动时对齐到当前课程。`dist/` 是构建产物。
 
-课程内容目前随应用打包，未切换为 D1 内容源；`functions/` 和旧内容池文档是此前方案的保留内容。Service Worker 缓存应用资源，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
+课程内容目前随应用打包，不使用 D1 内容源；`functions/`、`migrations/` 和内容池文档仅保留早期实验痕迹。Service Worker 缓存应用资源，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
 
 回归检查覆盖模拟状态下的课程对齐、翻译、导航、音色选择、收藏迁移、存储异常、分页、录音停止及完成去重；手机录音、实际音色、离线升级还需要真机测试。当前尚无 iOS 工程或 TestFlight 构建。

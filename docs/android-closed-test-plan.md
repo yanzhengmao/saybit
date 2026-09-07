@@ -1,76 +1,64 @@
 # Android 封闭测试计划
 
-> 更新日期：2026-09-03  
-> 目标：把当前 PWA 原型打包为 Android App，先做免费封闭测试，验证每日打开率、完成率、次日回访和壁纸导出率。
+> 更新日期：2026-09-07。
+> 目标：将 v42 PWA 打包为 Android App，先做免费封闭测试，不在留存验证前接入付费。
 
-## 1. 当前状态
+## 当前状态
 
-- 已加入 Capacitor。
-- 已生成 Android 工程：`android/`。
+- 已接入 Capacitor 8.4.3，并生成 `android/` 工程。
 - App ID：`com.onesentence.english`。
 - App 名称：`Saybit`。
 - Web 资产目录：`app/`。
-- 当前暂未接入 Google Play Billing。
+- 当前未接入 Google Play Billing、账号、云同步或统计后台。
+- 当前 `AndroidManifest.xml` 只有网络权限，尚未声明 `android.permission.RECORD_AUDIO`；修复前不能将 Android 录音视为可用。
 
-## 2. 本机缺失工具链
+## 构建前置条件
 
-当前机器尚未检测到：
-
-- Java / JDK。
+- Android Studio。
 - Android SDK。
-- Gradle 全局命令。
-- `ANDROID_HOME` 环境变量。
+- JDK，优先使用 Android Studio 自带 JBR。
+- Google Play Console 开发者账号仅在上传封闭测试时需要。
 
-下一步需要安装 Android Studio。安装后通过 Android Studio 自带的 JDK、SDK 和 Gradle Wrapper 进行构建。
-
-## 3. 开发命令
+## 本地流程
 
 ```bash
-npm run check
-npm run android:sync
-npm run android:open
+node scripts/check-regressions.cjs
+npm.cmd run check
+npm.cmd run build
+npm.cmd run android:sync
+npm.cmd run android:open
 ```
 
-Android Studio 打开后：
+打开 Android Studio 后：
 
-1. 等待 Gradle Sync 完成。
-2. 连接 Android 设备或启动模拟器。
-3. 点击 Run 验证 Debug 包。
-4. 准备封闭测试时生成 signed AAB。
+1. 完成 Gradle Sync。
+2. 补充并验证麦克风权限及运行时授权流程。
+3. 使用真机测试系统 TTS、录音、回放、本地存储、离线缓存和返回导航。
+4. 生成 Debug 包进行内部验证。
+5. 准备 Google Play 封闭测试时生成 signed AAB。
 
-## 4. 封闭测试前必须准备
+## 封闭测试检查项
 
-- Google Play Console 开发者账号。
-- App 名称、短描述、完整描述。
-- 应用图标和截图。
-- 隐私政策 URL。
-- 数据安全表单。
-- 内容分级问卷。
+- 首次安装和启动无白屏。
+- 7 天课程、自然日期开放及循环复习正常。
+- 五步开口训练、随机抽题和完成记录正常。
+- 系统 TTS、慢速播放和双角色音色降级逻辑正常。
+- 麦克风授权、录音、停止、回放和切页停止录音正常。
+- 历史补学、收藏迁移和清除应用数据后的行为符合预期。
+- 弱网、断网、升级 Service Worker 和 WebView 返回键行为正常。
+
+第一轮主要观察首次成功开口率、次日回访、7 日完成、独立表达、收藏与主动复习，不测试付费转化。
+
+## 上架前材料
+
+- 应用名称、商店描述、图标和截图。
+- 可公开访问的隐私政策。
+- 数据安全表单和内容分级问卷。
 - 测试用户邮箱列表或 Google Group。
-- 内测版本 AAB。
+- 已签名的 AAB。
 
-## 5. 第一轮测试指标
+数字权益收费必须遵守 Google Play Billing 和目标地区法规；只有免费内测证明留存及付费意愿后再开发。
 
-第一轮不收费，只验证产品是否值得继续。
+## 历史方案一句话
 
-- 首次互动率：打开后点击句子听发音的比例。
-- 次日回访率：第二天是否回来。
-- 7 日完成天数：7 天内至少完成 3 天的人数比例。
-- 壁纸导出率：完成练习后是否导出壁纸。
-- 主观反馈：用户是否觉得“一天一句”刚好，是否愿意为壁纸/小组件付费。
-
-## 6. 已知技术风险
-
-- Android WebView 对语音合成的表现可能和浏览器不同。
-- 自动更换系统壁纸需要原生权限，当前版本仅支持导出壁纸。
-- 桌面小组件尚未实现，属于付费点验证后的第二阶段能力。
-
-## 7. 下一阶段开发
-
-如果第一轮内测数据可接受，再开发：
-
-- 原生 TTS 或云端高质量 TTS。
-- Android 桌面小组件。
-- 壁纸保存到相册。
-- 基础事件统计。
-- Google Play Billing 付费验证。
+早期计划围绕“每日一句和壁纸”制定，现已更新为 v42 场景口语、录音和复习闭环测试。
