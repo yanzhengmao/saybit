@@ -1,9 +1,10 @@
-const CACHE_NAME = "saybit-static-v31";
+const CACHE_NAME = "saybit-static-v42";
 const ASSETS = [
   "./",
   "./index.html",
-  "./main.js?v=31",
-  "./wallpaper-templates.js?v=31",
+  "./course-alignment.js?v=42",
+  "./main.js?v=42",
+  "./wallpaper-templates.js?v=42",
   "./style.css",
   "./manifest.json",
   "./sentences.json",
@@ -40,6 +41,7 @@ async function networkFirst(request) {
   try {
     const response = await fetch(request, { cache: "no-store" });
     if (response.ok) await cache.put(request, response.clone());
+    if (!response.ok) { const cached = await cache.match(request); if (cached) return cached; }
     return response;
   } catch (error) {
     const cached = await cache.match(request, { ignoreSearch: true });
@@ -51,5 +53,7 @@ async function networkFirst(request) {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   event.respondWith(networkFirst(event.request));
 });

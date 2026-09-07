@@ -4,7 +4,15 @@
 
 ## 当前阶段
 
-已进入极简 MVP 原型阶段：每天一小句地道英语，点一下就听。
+当前版本为 v42，已于 2026-09-07 部署。MVP 聚焦“场景沟通目标 + 有梗表达”，首个场景为羽毛球 7 天课程。
+
+- 开口训练：理解提问、学习回答、双角色对话、替换练习、随机开口自测，分五步展示。
+- 嘴强加餐：每天两句轻松吐槽、两句自信开麦，可独立播放及收藏。
+- 场景词库：当天相关词汇和表达，支持发音与单词收藏。
+- 学习历史：按场景整理，记录首次完成和最近练习，并提供已开放课程补学入口。
+- 收藏夹：按场景分目录，分别保存句子和单词。
+
+进度按自然日期开放，第 8 天起循环复习。完成记录表示用户自报完成，不代表系统自动评定掌握。当前没有账号、支付、云同步或 AI 评分；系统音色的数量、音质和联网要求由设备及浏览器决定。
 
 ## 本地预览
 
@@ -16,21 +24,18 @@ npm run serve
 
 然后访问 `http://localhost:5173`。
 
-### 预览不同日期
-
-- 今天：`http://localhost:5173`
-- 明天：`http://localhost:5173?day=1`
-- 后天：`http://localhost:5173?day=2`
-- 昨天：`http://localhost:5173?day=-1`
-
 ## MVP 原则
 
-- 不让用户选择今天学什么，系统直接给出一句。
+- 系统给出当天的沟通目标，允许复习和补学已开放课程。
+- 用好友之间有边界的幽默互怼吸引用户开口，不把内容做成孤立的单词表。
+- 首个场景按 7 天推进；每天三组问答、六句对话、五个相关词汇和四句趣味加餐。
 - 不做课程列表、背单词、排行榜、社区和复杂计划。
 - 免费用户每天完成一次完整练习。
-- 付费方向优先围绕“每日一句壁纸/桌面小组件/长期个性化记忆”，不锁住基础学习。
+- 付费方向优先围绕更多场景、更多语气和长期个性化记忆，不锁住基础学习。
 
 ## 文档
+
+- [开发记录与部署状态](docs/development-log.md)
 
 - [竞品与市场调研](docs/competitive-research.md)
 - [Android 封闭测试计划](docs/android-closed-test-plan.md)
@@ -66,7 +71,7 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 当前部署地址：
 
 ```text
-https://06bf1041.one-sentence-english.pages.dev
+https://4645ab0e.one-sentence-english.pages.dev
 ```
 
 历史部署地址：
@@ -95,6 +100,18 @@ npx wrangler pages deploy dist --project-name one-sentence-english
 
 首次部署会要求登录 Cloudflare 账号。
 
-## 性能说明
+## 检查与实现说明
 
-首页使用移动端轻量壁纸图，最大约 111KB。Service worker 只预缓存基础页面资源和默认首屏图，避免首次打开一次性下载全部高清壁纸。
+在项目根目录运行（Windows PowerShell 使用 `npm.cmd`）：
+
+```bash
+node scripts/check-regressions.cjs
+npm run check
+npm run build
+```
+
+`app/main.js` 实现页面与交互；`app/sentences.json` 保留基础场景内容；`app/course-alignment.js` 提供目标问答和词汇，启动时对齐到当前课程。`dist/` 是构建产物。
+
+课程内容目前随应用打包，未切换为 D1 内容源；`functions/` 和旧内容池文档是此前方案的保留内容。Service Worker 缓存应用资源，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
+
+回归检查覆盖模拟状态下的课程对齐、翻译、导航、音色选择、收藏迁移、存储异常、分页、录音停止及完成去重；手机录音、实际音色、离线升级还需要真机测试。当前尚无 iOS 工程或 TestFlight 构建。

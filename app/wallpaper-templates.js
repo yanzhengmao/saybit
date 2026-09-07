@@ -61,7 +61,7 @@ document.addEventListener(
       if (!response.ok) throw new Error(`sentences.json HTTP ${response.status}`);
       const sentences = await response.json();
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
-      const start = localStorage.getItem("saybit-program-start") || today;
+      const start = localStorage.getItem("saybit-banter-program-start") || today;
       const todayTime = new Date(`${today}T00:00:00+08:00`).getTime();
       const startTime = new Date(`${start}T00:00:00+08:00`).getTime();
       const day = Math.max(0, Math.floor((todayTime - startTime) / 86400000));
