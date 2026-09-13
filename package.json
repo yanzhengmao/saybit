@@ -15,7 +15,8 @@
     "android:open": "cap open android",
     "android:build:debug": "cd android && gradlew assembleDebug",
     "android:build:release": "cd android && gradlew bundleRelease",
-    "check": "node --check app/main.js && node --check app/personal-answers.js && node --check app/service-worker.js && node scripts/check-personal-answers.cjs && node scripts/check-translate-api.mjs"
+    "check": "node --check app/main.js && node --check app/personal-answers.js && node --check app/service-worker.js && node scripts/check-personal-answers.cjs && node scripts/check-translate-api.mjs",
+    "check:production": "node --use-env-proxy scripts/check-production-translation.mjs"
   },
   "keywords": [],
   "author": "",

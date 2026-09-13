@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-线上与当前工作区均为 v46，已于 2026-09-07 部署。MVP 聚焦“场景沟通目标 + 有梗表达”，首个场景为羽毛球 7 天课程。
+线上版本与当前工作区均为 v48，已于 2026-09-13 部署 AI 翻译完整性修复。MVP 聚焦“场景沟通目标 + 有梗表达”，首个场景为羽毛球 7 天课程。
 
 - 开口训练：理解提问、学习回答、双角色对话、替换练习、随机开口自测，分五步展示。
 - 嘴强加餐：每天两句轻松吐槽、两句自信开麦，可独立播放及收藏。
@@ -12,6 +12,7 @@
 - 学习历史：按场景整理，记录首次完成和最近练习，并提供已开放课程补学入口。
 - 收藏夹：按场景分目录，分别保存句子和单词；“回到原课”会返回句子出现的训练步骤并定位高亮。
 - 我的表达：在三档回答后输入中文，通过 Cloudflare Workers AI 生成自然英文；同一问题可保存多条并独立播放、修改、删除及收藏。
+- 换一种说法：个人表达可继续生成“自然、更礼貌、更嘴强”版本；当前验证期全部免费开放。
 
 进度按自然日期开放，第 8 天起循环复习。完成记录表示用户自报完成，不代表系统自动评定掌握。当前没有账号、支付、云同步或 AI 评分；“我的表达”只做用户主动触发的上下文翻译。系统音色的数量、音质和联网要求由设备及浏览器决定。
 
@@ -79,7 +80,7 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 当前部署地址：
 
 ```text
-https://8e35ed37.one-sentence-english.pages.dev
+https://30ed453e.one-sentence-english.pages.dev
 ```
 
 项目默认地址：
@@ -110,10 +111,11 @@ npx wrangler pages deploy dist --project-name one-sentence-english
 node scripts/check-regressions.cjs
 npm run check
 npm run build
+npm run check:production
 ```
 
 `app/main.js` 实现页面与交互；`app/sentences.json` 保留基础场景内容；`app/course-alignment.js` 提供目标问答和词汇，启动时对齐到当前课程。`dist/` 是构建产物。
 
-课程内容目前随应用打包，不使用 D1 内容源；`functions/api/translate-answer.js` 通过 Cloudflare Workers AI 调用 `@cf/qwen/qwen3-30b-a3b-fp8`，只传当前问题和用户中文回答，使用提示词约束、结果过滤及备用模型防止保存分析过程或中英混合内容。其他旧 API、`migrations/` 和内容池文档仅保留早期实验痕迹。Service Worker 缓存版本为 v46，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
+课程内容目前随应用打包，不使用 D1 内容源；`functions/api/translate-answer.js` 先用专用翻译模型 `@cf/meta/m2m100-1.2b` 生成完整直译，再用支持普通话的 `@cf/aisingapore/gemma-sea-lion-v4-27b-it` 结合场景润色。润色结果若残缺或超限会自动返回完整直译，不再把错误结果交给用户。接口使用当前场景、中英文问题和用户中文回答约束语义，并拦截残句、分析过程及中英混合内容。翻译接口同一设备与 IP 组合每分钟最多请求 10 次；当前使用实例内突发保护，绑定 `TRANSLATE_RATE_LIMIT` KV 后会自动升级为跨实例固定窗口限流。Service Worker 缓存版本为 v48，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
 
 回归检查覆盖模拟状态下的课程对齐、翻译、导航、音色选择、收藏迁移、存储异常、分页、录音停止及完成去重；手机录音、实际音色、离线升级还需要真机测试。当前尚无 iOS 工程或 TestFlight 构建。

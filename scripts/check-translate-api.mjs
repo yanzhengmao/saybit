@@ -19,13 +19,23 @@ const validBody = {
 };
 
 let captured;
+const successModels = [];
 const success = await onRequestPost({
   request: request(validBody),
   env: {
     AI: {
       async run(model, options) {
+        successModels.push(model);
+        if (model === "@cf/meta/m2m100-1.2b") {
+          assert.deepEqual(options, {
+            text: validBody.answerCn,
+            source_lang: "chinese",
+            target_lang: "english",
+          });
+          return { translated_text: "No, I'm too tired." };
+        }
         captured = { model, options };
-        return { response: `"Not this time—I'm too tired."` };
+        return { choices: [{ text: `"Not this time—I'm too tired."` }] };
       },
     },
   },
@@ -34,13 +44,19 @@ assert.equal(success.status, 200);
 assert.deepEqual(await success.json(), {
   english: "Not this time—I'm too tired.",
   chinese: "不了，我太累了。",
-  model: "@cf/qwen/qwen3-30b-a3b-fp8",
+  model: "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+  tone: "natural",
+  fallback: false,
 });
-assert.equal(captured.model, "@cf/qwen/qwen3-30b-a3b-fp8");
+assert.deepEqual(successModels, ["@cf/meta/m2m100-1.2b", "@cf/aisingapore/gemma-sea-lion-v4-27b-it"]);
+assert.equal(captured.model, "@cf/aisingapore/gemma-sea-lion-v4-27b-it");
 assert.equal(typeof captured.options.prompt, "string");
+assert.match(captured.options.prompt, /Preserve every meaning-bearing clause/);
 assert.match(captured.options.prompt, /Do you want one more game/);
 assert.match(captured.options.prompt, /不了，我太累了/);
-assert.match(captured.options.prompt, /\/no_think/);
+assert.match(captured.options.prompt, /contains 2 meaning unit/);
+assert.match(captured.options.prompt, /literalTranslationEnglish/);
+assert.equal(captured.options.response_format, undefined);
 
 const attemptedModels = [];
 const fallback = await onRequestPost({
@@ -49,21 +65,90 @@ const fallback = await onRequestPost({
     AI: {
       async run(model) {
         attemptedModels.push(model);
-        return model === "@cf/qwen/qwen3-30b-a3b-fp8"
-          ? { response: "Okay, the user is in a badminton court and the learner answered something which translates to..." }
-          : { response: "Sorry, I'm just too good." };
+        return model === "@cf/meta/m2m100-1.2b"
+          ? { translated_text: "No, thanks. I'm too tired." }
+          : { response: { translation: "I" } };
       },
     },
   },
 });
 assert.equal(fallback.status, 200);
-assert.deepEqual(attemptedModels, ["@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct"]);
-assert.equal((await fallback.json()).english, "Sorry, I'm just too good.");
+assert.deepEqual(attemptedModels, ["@cf/meta/m2m100-1.2b", "@cf/aisingapore/gemma-sea-lion-v4-27b-it"]);
+assert.deepEqual(await fallback.json(), {
+  english: "No, thanks. I'm too tired.",
+  chinese: "不了，我太累了。",
+  model: "@cf/meta/m2m100-1.2b",
+  tone: "natural",
+  fallback: true,
+});
+
+const rejectedFragments = [
+  "I",
+  "No, thanks. I'm",
+  "I only play this way with",
+  "You're the one who's tired",
+];
+for (const fragment of rejectedFragments) {
+  let attempts = 0;
+  const response = await onRequestPost({
+    request: request({ ...validBody, answerCn: "你才累了，我还能打。" }),
+    env: {
+      AI: {
+        async run() {
+          attempts += 1;
+          return attempts === 1
+            ? { translated_text: "You're the tired one, but I can keep playing." }
+            : { response: { translation: fragment } };
+        },
+      },
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).fallback, true, `expected incomplete polish to use literal translation: ${fragment}`);
+}
+
+let truncationAttempts = 0;
+const truncated = await onRequestPost({
+  request: request(validBody),
+  env: {
+    AI: {
+      async run() {
+        truncationAttempts += 1;
+        return truncationAttempts === 1
+          ? { translated_text: "No, thanks. I'm too tired." }
+          : { choices: [{ finish_reason: "length", text: "No, thanks. I'm too tired." }] };
+      },
+    },
+  },
+});
+assert.equal(truncated.status, 200);
+assert.equal(truncationAttempts, 2);
+assert.equal((await truncated.json()).fallback, true);
+
+const invalidLiteral = await onRequestPost({
+  request: request(validBody),
+  env: { AI: { async run() { return { translated_text: "I" }; } } },
+});
+assert.equal(invalidLiteral.status, 502);
 
 const invalid = await onRequestPost({ request: request({ ...validBody, answerCn: "" }), env: { AI: {} } });
 assert.equal(invalid.status, 400);
 
+const tooLong = await onRequestPost({
+  request: request({ ...validBody, answerCn: "很".repeat(121) }),
+  env: { AI: {} },
+});
+assert.equal(tooLong.status, 400);
+assert.equal((await tooLong.json()).error.code, "ANSWER_TOO_LONG");
+
 const missingBinding = await onRequestPost({ request: request(validBody), env: {} });
 assert.equal(missingBinding.status, 503);
 
-console.log("PASS: Qwen contextual translation API validation and response handling");
+const limited = await onRequestPost({
+  request: request(validBody),
+  env: { AI: {}, TRANSLATE_RATE_LIMIT: { async get() { return "10"; }, async put() {} } },
+});
+assert.equal(limited.status, 429);
+assert.equal(limited.headers.get("Retry-After"), "60");
+
+console.log("PASS: contextual translation completeness and fallback handling");

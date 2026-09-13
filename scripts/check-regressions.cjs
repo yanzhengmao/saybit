@@ -25,7 +25,7 @@ run("loadedVoices=[{name:'English Female',lang:'en-US'},{name:'Other English',la
 assert.notEqual(run("selectedVoice('user').name"),run("selectedVoice('partner').name"));
 storage.set('favoriteIds','["badminton-01"]');
 run('migrateFavorites()');
-assert.equal(run('isLineFavorite(sentences[0].en)'),true);
+assert.equal(run("readJson(keys.favoriteSentences,[]).some(item=>item.favoriteId.startsWith('line:badminton-01:'))"),true);
 run('migrateFavorites()');
 assert.equal(JSON.parse(storage.get('saybit-favorite-sentences')).length,1);
 storage.set('historyRecords','{}');

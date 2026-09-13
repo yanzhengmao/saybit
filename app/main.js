@@ -81,6 +81,7 @@ function migrateFavorites() {
     const sentence = sentences.find(item => item.id === id);
     if (sentence && !lines.some(item => item.en === sentence.en)) lines.push({ en: sentence.en, cn: sentence.cn, sentenceId: id, context: sentence.scene, scene: sentence.scene.split("·")[0].trim() });
   });
+  lines.forEach(item => { if (!item.favoriteId) item.favoriteId = item.source === "personal-answer" && item.personalAnswerId ? `personal:${item.personalAnswerId}` : `line:${item.sentenceId || "unknown"}:${item.context || "例句"}:${item.en}`; });
   localStorage.setItem(keys.favoriteSentences, JSON.stringify(lines));
   // Retain legacy data for unknown courses; known IDs have been migrated.
   localStorage.setItem(keys.favorites, JSON.stringify(readJson(keys.favorites, []).filter(id => !sentences.some(s => s.id === id))));
@@ -169,13 +170,14 @@ function escapeHtml(value) {
     .replace(/'/g, "&#039;");
 }
 
-function isLineFavorite(text) {
-  return readJson(keys.favoriteSentences, []).some((item) => item.en === text);
+function lineFavoriteId(en, context) {
+  return `line:${activeSentence().id}:${context}:${en}`;
 }
 
 function renderLineFavorite(en, cn, context = "例句") {
-  const selected = isLineFavorite(en);
-  return `<button class="line-favorite ${selected ? "selected" : ""}" data-action="favorite-line" data-en="${escapeHtml(en)}" data-cn="${escapeHtml(cn)}" data-context="${escapeHtml(context)}" aria-label="${selected ? "取消收藏" : "收藏"}：${escapeHtml(en)}">${selected ? "★" : "☆"}</button>`;
+  const favoriteId = lineFavoriteId(en, context);
+  const selected = readJson(keys.favoriteSentences, []).some((item) => item.favoriteId === favoriteId || (!item.favoriteId && item.en === en));
+  return `<button class="line-favorite ${selected ? "selected" : ""}" data-action="favorite-line" data-favorite-id="${escapeHtml(favoriteId)}" data-en="${escapeHtml(en)}" data-cn="${escapeHtml(cn)}" data-context="${escapeHtml(context)}" aria-label="${selected ? "取消收藏" : "收藏"}：${escapeHtml(en)}">${selected ? "★" : "☆"}</button>`;
 }
 
 function renderExpressionList(sentence) {
@@ -419,7 +421,7 @@ function renderFavorites() {
                   <div class="favorite-actions">
                     <button data-action="favorite-tts" data-text="${escapeHtml(sentence.en)}">▶ 听</button>
                     ${sentence.sentenceId ? `<button data-action="review" data-id="${escapeHtml(sentence.sentenceId)}" data-source="${escapeHtml(sentence.source || "")}" data-personal-id="${escapeHtml(sentence.personalAnswerId || "")}" data-en="${escapeHtml(sentence.en)}" data-step="${sentence.source === "personal-answer" || /(?:能回答|说自然|有个性|继续回答)/.test(sentence.context || "") ? 1 : /对话/.test(sentence.context || "") ? 2 : 0}">回到原课</button>` : ""}
-                    <button data-action="remove-favorite-line" data-en="${escapeHtml(sentence.en)}" data-id="${escapeHtml(sentence.sentenceId || "")}">取消收藏</button>
+                     <button data-action="remove-favorite-line" data-favorite-id="${escapeHtml(sentence.favoriteId || "")}" data-en="${escapeHtml(sentence.en)}" data-id="${escapeHtml(sentence.sentenceId || "")}">取消收藏</button>
                   </div>
                 </article>
               `).join("") : '<p class="favorites-empty compact">这个场景还没有收藏句子。</p>'}
@@ -474,7 +476,7 @@ function renderLearnPage(sentence, lesson) {
   if (!assessments.has(sentence.id)) assessments.set(sentence.id, shuffleQuestions(lesson.test).slice(0,3));
   const pages = [
     `<section class="lesson-page"><p class="section-label">先听懂问题</p><div class="playable-question"><h2>${escapeHtml(lesson.question)}</h2><button data-action="favorite-tts" data-text="${escapeHtml(lesson.question)}" aria-label="播放主问题">▶</button></div><p class="meaning">${escapeHtml(lesson.questionCn)}</p><div class="question-variants"><span>你还可能听到</span>${lesson.variants.map((item) => `<div><p><strong>“${escapeHtml(item)}”</strong><small>${escapeHtml(questionCn(item))}</small></p><button data-action="favorite-tts" data-text="${escapeHtml(item)}" aria-label="播放问题">▶</button></div>`).join("")}</div></section>`,
-    `<section class="lesson-page"><p class="section-label">主问题三档回答 · 其他问题怎么答</p><div class="answer-list">${lesson.answers.map((item) => renderAnswerCard(item, sentence)).join("")}</div></section>`,
+    `<section class="lesson-page"><p class="section-label">主问题三档回答 · 其他问题怎么答</p><div class="answer-list">${lesson.answers.map((item) => renderAnswerCard(item, sentence)).join("")}${window.SaybitPersonalAnswers?.render(lesson.question, lesson.questionCn) || ""}</div></section>`,
     `<section class="lesson-page"><div class="context-heading"><div><p class="section-label">放进真实对话</p><h2>听完，再扮演“你”</h2></div><button data-action="dialogue-all">▶ 播放整段</button></div><ul class="lesson-dialogue">${renderDialogue(sentence)}</ul>${renderVoiceControls()}</section>`,
     `<section class="lesson-page"><p class="section-label">把答案变成自己的</p><h2>替换练习</h2><p class="transfer-task">${escapeHtml(lesson.transfer)}</p><button class="record-practice" data-action="record">● 用自己的答案说一次</button><p class="note">不用和示例完全一样，能快速表达清楚才算掌握。</p></section>`,
     `<section class="lesson-page"><p class="section-label">随机开口自测</p><h2>不看答案，逐题开口</h2><button data-action="retry-test">重新抽题</button><div class="test-questions">${assessments.get(sentence.id).map((item,index) => `<article><span>0${index+1}</span><div><strong>${escapeHtml(item)}</strong><small>${escapeHtml(questionCn(item))}</small></div><button data-action="favorite-tts" data-text="${escapeHtml(item)}">▶ 听题</button></article>`).join("")}</div><p class="pass-rule">自我检查：能否独立回答并补充信息？完成仅代表练习记录，不是系统判定掌握。</p></section>`,
@@ -786,14 +788,15 @@ document.addEventListener("click", (event) => {
     const en = button.dataset.en || "";
     const cn = button.dataset.cn || "";
     const context = button.dataset.context || "例句";
+    const favoriteId = button.dataset.favoriteId || lineFavoriteId(en, context);
     const favoriteSentences = readJson(keys.favoriteSentences, []);
-    const exists = favoriteSentences.some((item) => item.en === en);
+    const exists = favoriteSentences.some((item) => item.favoriteId === favoriteId);
     const nextSentences = exists
-      ? favoriteSentences.filter((item) => item.en !== en)
-      : [...favoriteSentences, { en, cn, context, sentenceId: activeSentence().id }];
+      ? favoriteSentences.filter((item) => item.favoriteId !== favoriteId)
+      : [...favoriteSentences, { favoriteId, en, cn, context, sentenceId: activeSentence().id }];
     localStorage.setItem(keys.favoriteSentences, JSON.stringify(nextSentences));
     document.querySelectorAll('[data-action="favorite-line"]').forEach((item) => {
-      if (item.dataset.en !== en) return;
+      if (item.dataset.favoriteId !== favoriteId) return;
       item.classList.toggle("selected", !exists);
       item.textContent = exists ? "☆" : "★";
       item.setAttribute("aria-label", `${exists ? "收藏" : "取消收藏"}：${en}`);
@@ -809,7 +812,8 @@ document.addEventListener("click", (event) => {
 
   if (action === "remove-favorite-line") {
     const favoriteSentences = readJson(keys.favoriteSentences, []);
-    localStorage.setItem(keys.favoriteSentences, JSON.stringify(favoriteSentences.filter((item) => item.en !== button.dataset.en)));
+    const favoriteId = button.dataset.favoriteId;
+    localStorage.setItem(keys.favoriteSentences, JSON.stringify(favoriteSentences.filter((item) => favoriteId ? item.favoriteId !== favoriteId : item.en !== button.dataset.en)));
     if (button.dataset.id && sentences.find(s => s.id === button.dataset.id)?.en === button.dataset.en) {
       const favoriteIds = readJson(keys.favorites, []);
       localStorage.setItem(keys.favorites, JSON.stringify(favoriteIds.filter((id) => id !== button.dataset.id)));

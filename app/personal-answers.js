@@ -1,6 +1,7 @@
 (function () {
   const storageKey = "saybit-personal-answers-v1";
   const legacyStorageKey = "saybit-personal-answer-preview";
+  const clientIdKey = "saybit-client-id";
 
   function escapePreviewHtml(value) {
     return String(value || "")
@@ -60,6 +61,7 @@
       );
       if (selected && sentence) {
         filtered.push({
+          favoriteId: `personal:${answer.id}`,
           en: answer.english,
           cn: answer.chinese,
           context: `${sentence.sceneTitle} · 我的表达`,
@@ -75,7 +77,25 @@
     }
   }
 
-  async function translateAnswer(chinese, question, questionCn) {
+  function clientId() {
+    let value = localStorage.getItem(clientIdKey);
+    if (!value) {
+      value = typeof window.crypto?.randomUUID === "function" ? window.crypto.randomUUID() : `client-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(clientIdKey, value);
+    }
+    return value;
+  }
+
+  function beginProgress(note) {
+    note.textContent = "正在翻译你的表达…";
+    const timers = [
+      setTimeout(() => { note.textContent = "模型有点忙，仍在继续…"; }, 8000),
+      setTimeout(() => { note.textContent = "正在尝试备用翻译服务…"; }, 25000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }
+
+  async function translateAnswer(chinese, question, questionCn, tone = "natural") {
     const { sentence, lesson } = currentLesson();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 60000);
@@ -83,7 +103,7 @@
     try {
       response = await fetch("/api/translate-answer", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Saybit-Client": clientId() },
         signal: controller.signal,
         body: JSON.stringify({
           answerCn: chinese,
@@ -92,6 +112,7 @@
           scene: sentence?.scene || "",
           goal: lesson?.goal || "",
           vocabulary: sentence?.vocabulary?.map((item) => item.word) || [],
+          tone,
         }),
       });
     } catch (error) {
@@ -121,6 +142,7 @@
         <button class="personal-more" data-personal-action="edit">修改</button>
         <button class="personal-more delete" data-personal-action="delete">删除</button>
       </div>
+      <div class="personal-rewrite"><span>换一种说法</span><button data-personal-action="rewrite-natural">自然</button><button data-personal-action="rewrite-polite">更礼貌</button><button data-personal-action="rewrite-playful">更嘴强</button></div>
       <div class="personal-answer-editor">
         <label><span>修改中文原意</span><small>最多 120 字</small></label>
         <textarea maxlength="120">${escapePreviewHtml(answer.chinese)}</textarea>
@@ -161,22 +183,7 @@
     group.outerHTML = personalGroupHtml(question, questionCn);
   }
 
-  function decorateAnswerList() {
-    const answerList = document.querySelector(".answer-list");
-    if (!answerList || answerList.querySelector(".personal-answer-group")) return;
-    const { lesson } = currentLesson();
-    const question = lesson?.question || "Today's question";
-    const questionCn = lesson?.questionCn || "";
-    answerList.insertAdjacentHTML("beforeend", personalGroupHtml(question, questionCn));
-
-    const tabs = document.querySelector(".study-tabs");
-    if (tabs && !document.querySelector(".context-preview-banner")) {
-      tabs.insertAdjacentHTML(
-        "afterend",
-        '<p class="context-preview-banner">三档示例之外，也可以用中文新增多条属于自己的英文回答。</p>',
-      );
-    }
-  }
+  window.SaybitPersonalAnswers = { render: personalGroupHtml };
 
   function speak(text) {
     if (!("speechSynthesis" in window) || !text) return;
@@ -221,7 +228,7 @@
       const note = creator.querySelector(".personal-answer-note");
       button.disabled = true;
       button.textContent = "正在生成…";
-      note.textContent = "正在结合当前问题和场景整理你的表达。";
+      const stopProgress = beginProgress(note);
       try {
         const english = await translateAnswer(chinese, question, group.dataset.personalQuestionCn);
         const answers = answersFor(question);
@@ -232,6 +239,8 @@
         button.disabled = false;
         button.textContent = "生成并新增英文回答";
         note.textContent = error.message;
+      } finally {
+        stopProgress();
       }
       return;
     }
@@ -242,6 +251,31 @@
     const index = answers.findIndex((answer) => answer.id === id);
     if (index < 0) return;
     const answer = answers[index];
+
+    if (action.startsWith("rewrite-")) {
+      const tone = action.slice("rewrite-".length);
+      const rewriteButtons = [...item.querySelectorAll(".personal-rewrite button")];
+      let note = item.querySelector(".personal-answer-note");
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "personal-answer-note";
+        item.append(note);
+      }
+      rewriteButtons.forEach((itemButton) => { itemButton.disabled = true; });
+      const stopProgress = beginProgress(note);
+      try {
+        const english = await translateAnswer(answer.chinese, question, group.dataset.personalQuestionCn, tone);
+        answers.push({ id: `personal-${Date.now()}`, chinese: answer.chinese, english, tone, favorite: false });
+        saveAnswers(question, answers);
+        renderGroup(group);
+      } catch (error) {
+        note.textContent = error.message;
+        rewriteButtons.forEach((itemButton) => { itemButton.disabled = false; });
+      } finally {
+        stopProgress();
+      }
+      return;
+    }
 
     if (action === "speak") speak(answer.english);
 
@@ -267,10 +301,12 @@
       button.textContent = "正在重新生成…";
       try {
         const english = await translateAnswer(chinese, question, group.dataset.personalQuestionCn);
-        if (answer.favorite) syncFavorite(answer, false);
+        const wasFavorite = answer.favorite;
+        if (wasFavorite) syncFavorite(answer, false);
         answer.chinese = chinese;
         answer.english = english;
-        answer.favorite = false;
+        answer.favorite = wasFavorite;
+        if (wasFavorite) syncFavorite(answer, true);
         saveAnswers(question, answers);
         renderGroup(group);
       } catch (error) {
@@ -294,7 +330,4 @@
     }
   }, true);
 
-  const observer = new MutationObserver(decorateAnswerList);
-  observer.observe(document.querySelector("#app"), { childList: true, subtree: true });
-  decorateAnswerList();
 })();
