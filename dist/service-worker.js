@@ -1,13 +1,13 @@
-const CACHE_NAME = "saybit-static-v48";
+const CACHE_NAME = "saybit-static-v49";
 const ASSETS = [
   "./",
   "./index.html",
-  "./course-alignment.js?v=48",
-  "./main.js?v=48",
-  "./wallpaper-templates.js?v=48",
-  "./personal-answers.js?v=48",
-  "./style.css?v=48",
-  "./personal-answers.css?v=48",
+  "./course-alignment.js?v=49",
+  "./main.js?v=49",
+  "./wallpaper-templates.js?v=49",
+  "./personal-answers.js?v=49",
+  "./style.css?v=49",
+  "./personal-answers.css?v=49",
   "./manifest.json",
   "./sentences.json",
   "./assets/icon.svg",

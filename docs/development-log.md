@@ -1,9 +1,19 @@
 # Saybit 当前进度与开发记录
 
-> 更新日期：2026-09-14；线上版本与当前工作区：v48。
+> 更新日期：2026-09-14；线上版本：v48；当前工作区：v49（待部署）。
 > 本文只维护当前有效状态；早期试验不再展开记录。
 
 v48 独立部署：<https://30ed453e.one-sentence-english.pages.dev/>
+
+## v49 待部署：翻译边界与跨端修复
+
+- 润色结果不再把“出现逗号或连接词”直接视为语义完整；现在同时比较中英文语义分句数量和直译关键词覆盖，漏掉后半句时回退完整直译。
+- 移除最多两个句末标点的错误限制，允许 120 字输入产生三句以上但仍不超过 40 个单词的完整回答。
+- 非对象 JSON 请求返回 `400 INVALID_BODY`，不再因读取 `null.answerCn` 触发 500。
+- 限流以 Cloudflare 来源 IP 为主，客户端 ID 只作为无 IP 环境的兜底，阻止通过轮换 Client ID 重置额度；生产级跨实例防护仍需配置 Cloudflare WAF 限流。
+- Capacitor 原生容器改为访问正式 HTTPS 翻译接口，并为 Android/iOS 本地来源补充受限 CORS 预检和响应头。
+- 删除已经停用且缺少 D1 Binding、线上只会返回 500 的 `/api/today` 与 `/api/image` 历史函数。
+- Service Worker 缓存升级为 `saybit-static-v49`。
 
 ## v48 已部署：AI 翻译完整性修复
 
@@ -75,7 +85,7 @@ v47 独立部署：<https://25c4b54a.one-sentence-english.pages.dev/>
 ### 稳定性与验证
 
 - 已修复启动白屏、旧 Service Worker 缓存、复习导航、完成按钮、收藏状态、音色错配、录音切页及完成记录重复等问题。
-- Service Worker 缓存版本为 `saybit-static-v48`。
+- Service Worker 缓存版本为 `saybit-static-v49`。
 - 部署前以下检查均已通过：
 
 ```bash

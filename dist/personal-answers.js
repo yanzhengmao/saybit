@@ -2,6 +2,7 @@
   const storageKey = "saybit-personal-answers-v1";
   const legacyStorageKey = "saybit-personal-answer-preview";
   const clientIdKey = "saybit-client-id";
+  const productionApiOrigin = "https://one-sentence-english.pages.dev";
 
   function escapePreviewHtml(value) {
     return String(value || "")
@@ -90,9 +91,20 @@
     note.textContent = "正在翻译你的表达…";
     const timers = [
       setTimeout(() => { note.textContent = "模型有点忙，仍在继续…"; }, 8000),
-      setTimeout(() => { note.textContent = "正在尝试备用翻译服务…"; }, 25000),
+      setTimeout(() => { note.textContent = "正在完成语义完整性检查…"; }, 25000),
     ];
     return () => timers.forEach(clearTimeout);
+  }
+
+  function translationApiUrl() {
+    try {
+      if (window.Capacitor?.isNativePlatform?.()) {
+        return `${productionApiOrigin}/api/translate-answer`;
+      }
+    } catch {
+      // Fall through to the same-origin web endpoint.
+    }
+    return "/api/translate-answer";
   }
 
   async function translateAnswer(chinese, question, questionCn, tone = "natural") {
@@ -101,7 +113,7 @@
     const timeout = setTimeout(() => controller.abort(), 60000);
     let response;
     try {
-      response = await fetch("/api/translate-answer", {
+      response = await fetch(translationApiUrl(), {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Saybit-Client": clientId() },
         signal: controller.signal,

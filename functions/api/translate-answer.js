@@ -5,13 +5,40 @@ const MAX_OUTPUT_WORDS = 40;
 const MAX_OUTPUT_LENGTH = 320;
 const RATE_LIMIT = 10;
 const RATE_WINDOW_SECONDS = 60;
+const ALLOWED_APP_ORIGINS = new Set([
+  "http://localhost",
+  "https://localhost",
+  "capacitor://localhost",
+  "ionic://localhost",
+]);
 const localRateLimits = new Map();
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const response = await handlePost(context);
+  return withCors(response, context.request);
+}
+
+export function onRequestOptions({ request }) {
+  const origin = request.headers.get("Origin");
+  if (!ALLOWED_APP_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-Saybit-Client",
+      "Access-Control-Max-Age": "86400",
+      Vary: "Origin",
+    },
+  });
+}
+
+async function handlePost({ request, env }) {
   if (!env.AI) return jsonError("AI_BINDING_MISSING", "翻译服务尚未配置，请稍后再试。", 503);
 
   const clientId = cleanClientId(request.headers.get("X-Saybit-Client"));
-  const rateKey = `${clientId || "anonymous"}:${request.headers.get("CF-Connecting-IP") || "unknown"}`;
+  const connectingIp = cleanNetworkId(request.headers.get("CF-Connecting-IP"));
+  const rateKey = connectingIp || clientId || "anonymous";
   if (!(await allowRequest(env.TRANSLATE_RATE_LIMIT, rateKey))) {
     return jsonError("RATE_LIMITED", "生成得有点快，请一分钟后再试。", 429, { "Retry-After": "60" });
   }
@@ -21,6 +48,9 @@ export async function onRequestPost({ request, env }) {
     input = await request.json();
   } catch {
     return jsonError("INVALID_JSON", "请求格式不正确。", 400);
+  }
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return jsonError("INVALID_BODY", "请求内容必须是 JSON 对象。", 400);
   }
 
   const answerCn = cleanText(input.answerCn, MAX_INPUT_LENGTH + 1);
@@ -49,7 +79,7 @@ export async function onRequestPost({ request, env }) {
       target_lang: "english",
     });
     literalEnglish = normalizeEnglish(extractText(literalResult));
-    if (!isStructurallyUsableTranslation(literalEnglish, answerCn)) {
+    if (!isCompleteTranslation(literalEnglish, answerCn)) {
       throw new Error("Translation model returned an incomplete result");
     }
   } catch (error) {
@@ -83,7 +113,7 @@ ${JSON.stringify({
       stream: false,
     });
     const polishedEnglish = normalizeEnglish(extractText(polishResult));
-    if (!wasTruncated(polishResult) && isUsableTranslation(polishedEnglish, answerCn)) {
+    if (!wasTruncated(polishResult) && isUsableTranslation(polishedEnglish, answerCn, literalEnglish)) {
       return translationResponse(polishedEnglish, answerCn, POLISH_MODEL, tone, false);
     }
     console.warn("[Saybit] contextual polish rejected; using literal translation");
@@ -91,6 +121,9 @@ ${JSON.stringify({
     console.warn(`[Saybit] contextual polish unavailable; using literal translation: ${error?.message || "unknown error"}`);
   }
 
+  if (!preservesSourcePolarity(answerCn, literalEnglish)) {
+    return jsonError("TRANSLATION_FAILED", "暂时没能生成完整英文，请稍后重试。", 502);
+  }
   return translationResponse(literalEnglish, answerCn, TRANSLATION_MODEL, tone, true);
 }
 
@@ -144,21 +177,22 @@ function translationResponse(english, chinese, model, tone, fallback) {
   );
 }
 
-function isUsableTranslation(value, source) {
-  if (!isStructurallyUsableTranslation(value, source)) return false;
-  if (/^(?:可以|行[，。！？]|好的)/.test(source) && !/^(?:yes|sure|okay|ok|of course|we can|that works)\b/i.test(value)) return false;
-
-  const withoutTerminalPunctuation = value.replace(/[.!?]+\s*$/, "");
-  if (hasMultipleClauses(source)
-    && !preservesKnownCompactMeaning(source, value)
-    && !/[,:;.!?—–-]|\b(?:and|but|so|because|while|though|although|yet)\b/i.test(withoutTerminalPunctuation)) return false;
+function isUsableTranslation(value, source, literalTranslation) {
+  if (!isCompleteTranslation(value, source)) return false;
+  if (!preservesSourcePolarity(source, value)) return false;
+  if (!preservesKnownCompactMeaning(source, value)
+    && !hasSufficientSemanticOverlap(value, literalTranslation)) return false;
   return true;
+}
+
+function isCompleteTranslation(value, source) {
+  if (!isStructurallyUsableTranslation(value, source)) return false;
+  return countEnglishMeaningUnits(value) >= countMeaningUnits(source);
 }
 
 function isStructurallyUsableTranslation(value, source) {
   const words = value.trim().split(/\s+/).filter(Boolean);
   if (!value || value.length > MAX_OUTPUT_LENGTH || words.length > MAX_OUTPUT_WORDS || /[\u3400-\u9fff]/u.test(value)) return false;
-  if ((value.match(/[.!?]/g) || []).length > 2) return false;
   if (/(?:the user|the learner|learner answered|learner data|which translates|translation is|question is|they want to|in this context|context:|chinese reply:)/i.test(value)) return false;
   if (/\b(?:a|an|the|to|with|from|of|and|but|or|because|if|when|my|your|our|their)\s*[.!?]?$/i.test(value)) return false;
   if (/\b(?:I['’](?:m|ve|ll|d)|(?:you|we|they)['’](?:re|ve|ll|d)|(?:he|she|it)['’](?:s|ll|d))\s*[.!?]?$/i.test(value)) return false;
@@ -168,22 +202,86 @@ function isStructurallyUsableTranslation(value, source) {
 }
 
 function preservesKnownCompactMeaning(source, translation) {
-  return /都行[，,].*(?:听你的|你决定)/.test(source)
-    && /(?:up to you|your call|you decide|either (?:is|way is) fine|good either way)/i.test(translation);
+  if (/都行[，,].*(?:听你的|你决定)/.test(source)) {
+    return /(?:up to you|your call|you decide|either (?:is|way is) fine|good either way)/i.test(translation);
+  }
+  if (/熟人|熟才/.test(source)) {
+    return /(?:people I know|friends?|someone I know|know (?:you|them|each other) well)/i.test(translation);
+  }
+  if (/晃眼|刺眼/.test(source)) {
+    return /(?:glare|light.+(?:eyes?|bright)|sun.+eyes?)/i.test(translation);
+  }
+  return false;
 }
 
-function hasMultipleClauses(value) {
+function meaningUnits(value) {
   return String(value || "")
-    .split(/[，。！？；,.!?;]/)
+    .replace(/(?:但是|不过|可是|然后|所以|而且|却|(?<!不)但)/gu, "|")
+    .split(/[|，。！？；,.!?;]+/)
     .map((part) => part.trim())
-    .filter(Boolean).length > 1;
+    .filter(Boolean);
 }
 
 function countMeaningUnits(value) {
+  return Math.max(1, meaningUnits(value).length);
+}
+
+function countEnglishMeaningUnits(value) {
   return Math.max(1, String(value || "")
-    .split(/[，。！？；,.!?;]/)
+    .replace(/[,;:](?=\s*(?:I|you|he|she|it|we|they|there|this|that|the|my|your|our|their)\b)/gi, "|")
+    .replace(/[—–-](?=\s*(?:I|you|he|she|it|we|they|there|this|that|the|my|your|our|their)\b)/gi, "|")
+    .replace(/[.!?;]+/g, "|")
+    .replace(/\b(?:and|but|so|because|while|though|although|yet)\b/gi, "|")
+    .split("|")
     .map((part) => part.trim())
     .filter(Boolean).length);
+}
+
+function startsWithRefusal(value) {
+  return /^(?:不了|不行|不要(?:了)?|算了|还是不了|不用(?:了)?)(?:[，。！？；,\s]|$)/u.test(value);
+}
+
+function startsWithEnglishRefusal(value) {
+  return /^(?:no|nope|nah|not this time|I (?:do not|don't|won't|wouldn't)|I'd rather not|let's not)\b/i.test(value);
+}
+
+function preservesSourcePolarity(source, translation) {
+  if (/^(?:可以|行[，。！？]|好的)/.test(source)
+    && !/^(?:yes|sure|okay|ok|of course|we can|that works)\b/i.test(translation)) return false;
+  if (startsWithRefusal(source) && !startsWithEnglishRefusal(translation)) return false;
+  return true;
+}
+
+function hasSufficientSemanticOverlap(value, literalTranslation) {
+  const literalTokens = contentTokens(literalTranslation);
+  if (literalTokens.size < 3) return true;
+  const candidateTokens = contentTokens(value);
+  let matches = 0;
+  literalTokens.forEach((token) => {
+    if (candidateTokens.has(token)) matches += 1;
+  });
+  return matches / literalTokens.size >= 0.6;
+}
+
+function contentTokens(value) {
+  const stopWords = new Set([
+    "a", "an", "the", "i", "you", "he", "she", "it", "we", "they", "me", "him", "her", "us", "them",
+    "my", "your", "his", "our", "their", "am", "is", "are", "was", "were", "be", "been", "being", "do", "does",
+    "did", "have", "has", "had", "will", "would", "can", "could", "should", "may", "might", "must", "to", "of", "for",
+    "in", "on", "at", "with", "from", "by", "as", "and", "but", "or", "so", "because", "that", "this", "one", "just",
+  ]);
+  const normalized = String(value || "").toLowerCase().replace(/n['’]t\b/g, " not");
+  return new Set((normalized.match(/[a-z]+/g) || [])
+    .filter((token) => !stopWords.has(token))
+    .map(normalizeToken));
+}
+
+function normalizeToken(token) {
+  if (token.length > 5 && token.endsWith("ing")) return token.slice(0, -3);
+  if (token.length > 4 && token.endsWith("ied")) return `${token.slice(0, -3)}y`;
+  if (token.length > 4 && token.endsWith("ed")) return token.slice(0, -2);
+  if (token.length > 4 && token.endsWith("s")) return token.slice(0, -1);
+  return token;
 }
 
 function buildIdiomHints(value) {
@@ -207,14 +305,22 @@ function cleanClientId(value) {
   return typeof value === "string" && /^[a-zA-Z0-9-]{8,80}$/.test(value) ? value : "";
 }
 
+function cleanNetworkId(value) {
+  return typeof value === "string" && /^[a-fA-F0-9.:]{3,64}$/.test(value) ? value : "";
+}
+
 async function allowRequest(kv, key) {
   const windowId = Math.floor(Date.now() / (RATE_WINDOW_SECONDS * 1000));
   const storageKey = `translate:${windowId}:${key}`;
   if (kv?.get && kv?.put) {
-    const count = Number(await kv.get(storageKey)) || 0;
-    if (count >= RATE_LIMIT) return false;
-    await kv.put(storageKey, String(count + 1), { expirationTtl: RATE_WINDOW_SECONDS * 2 });
-    return true;
+    try {
+      const count = Number(await kv.get(storageKey)) || 0;
+      if (count >= RATE_LIMIT) return false;
+      await kv.put(storageKey, String(count + 1), { expirationTtl: RATE_WINDOW_SECONDS * 2 });
+      return true;
+    } catch (error) {
+      console.warn(`[Saybit] shared rate limit unavailable; using local protection: ${error?.message || "unknown error"}`);
+    }
   }
 
   const current = localRateLimits.get(storageKey) || 0;
@@ -233,4 +339,17 @@ function jsonError(code, message, status, extraHeaders = {}) {
     { error: { code, message } },
     { status, headers: { "Cache-Control": "no-store, max-age=0", ...extraHeaders } },
   );
+}
+
+function withCors(response, request) {
+  const origin = request.headers.get("Origin");
+  if (!ALLOWED_APP_ORIGINS.has(origin)) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", origin);
+  headers.append("Vary", "Origin");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
