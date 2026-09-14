@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 
 const baseUrl = (process.env.SAYBIT_PRODUCTION_URL || "https://one-sentence-english.pages.dev").replace(/\/$/, "");
-const [htmlResponse, serviceWorkerResponse] = await Promise.all([
+const [htmlResponse, serviceWorkerResponse, retiredTodayResponse, retiredImageResponse] = await Promise.all([
   fetch(`${baseUrl}/`, { cache: "no-store" }),
   fetch(`${baseUrl}/service-worker.js`, { cache: "no-store" }),
+  fetch(`${baseUrl}/api/today`, { cache: "no-store" }),
+  fetch(`${baseUrl}/api/image?id=1`, { cache: "no-store" }),
 ]);
 assert.equal(htmlResponse.status, 200);
 assert.equal(serviceWorkerResponse.status, 200);
-assert.match(await htmlResponse.text(), /main\.js\?v=48/);
-assert.match(await serviceWorkerResponse.text(), /saybit-static-v48/);
+assert.match(await htmlResponse.text(), /main\.js\?v=49/);
+assert.match(await serviceWorkerResponse.text(), /saybit-static-v49/);
+assert.equal(retiredTodayResponse.status, 410);
+assert.equal(retiredImageResponse.status, 410);
 
 const startedAt = Date.now();
 const response = await fetch(`${baseUrl}/api/translate-answer`, {
@@ -37,4 +41,4 @@ assert.doesNotMatch(data.english, /\b(?:I['â€™](?:m|ve|ll|d)|(?:you|we|they)['â€
 assert.doesNotMatch(data.english, /\b(?:a|an|the|to|with|from|of|and|but|or|because|if|when|my|your|our|their)\s*[.!?]?$/i);
 assert.ok(data.english.split(/\s+/).length <= 40);
 
-console.log(`PASS: v48 HTML and production translation (${data.model}, ${Date.now() - startedAt} ms): ${data.english}`);
+console.log(`PASS: v49 HTML and production translation (${data.model}, ${Date.now() - startedAt} ms): ${data.english}`);

@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-线上版本为 v48；当前工作区为待部署的 v49，已完成翻译语义校验、限流和 Android API 访问修复。MVP 聚焦“场景沟通目标 + 有梗表达”，首个场景为羽毛球 7 天课程。
+线上版本与当前工作区均为 v49，已于 2026-09-14 部署翻译语义校验、限流和 Android API 访问修复。MVP 聚焦“场景沟通目标 + 有梗表达”，首个场景为羽毛球 7 天课程。
 
 - 开口训练：理解提问、学习回答、双角色对话、替换练习、随机开口自测，分五步展示。
 - 嘴强加餐：每天两句轻松吐槽、两句自信开麦，可独立播放及收藏。
@@ -80,7 +80,7 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 当前部署地址：
 
 ```text
-https://30ed453e.one-sentence-english.pages.dev
+https://18a5a916.one-sentence-english.pages.dev
 ```
 
 项目默认地址：
