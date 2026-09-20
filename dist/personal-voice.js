@@ -21,29 +21,39 @@
       .replaceAll('"', "&quot;");
   }
 
+  function personalVoiceIcon() {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 10v4M9 7v10M12 4v16M15 7v10M18 10v4" />
+    </svg>`;
+  }
+
   function renderSetup() {
     return `<section class="personal-voice-lab">
-      <div class="personal-voice-heading"><div><span>实验功能</span><h3>用我的声音听英语</h3></div><i>CosyVoice 3.5</i></div>
-      <p>读下面这段话 8～15 秒。首次生成会把参考录音上传至阿里云临时存储（最长 48 小时），并创建本页复用的临时音色。</p>
-      <blockquote>我正在录制自己的声音，用来试听英语句子。今天天气不错，我准备开始练习了。接下来，我会认真读完每一句话。</blockquote>
-      <label class="personal-voice-consent"><input type="checkbox" data-personal-voice-consent> 我确认录制的是本人声音，并同意发送给阿里云百炼生成个人音色试听。</label>
+      <div class="personal-voice-heading"><div><span>实验</span><h3>用我的声音听</h3></div><i>CosyVoice 3.5</i></div>
+      <p class="personal-voice-intro">自然朗读 8～15 秒，生成本页临时音色。</p>
+      <details class="personal-voice-details" ${referenceBlob ? "" : "open"}>
+        <summary>录音稿与隐私说明</summary>
+        <blockquote>今天状态不错！你准备好了吗？别紧张，我们先打一局试试。要是我赢了，你可别找借口啊！</blockquote>
+        <p>像和朋友聊天一样朗读。录音会发送至阿里云临时存储，最长保留 48 小时。</p>
+        <label class="personal-voice-consent"><input type="checkbox" data-personal-voice-consent> 这是我的声音，我同意用于本次音色试听。</label>
+      </details>
       <div class="personal-voice-controls">
-        <button data-personal-voice-action="record">${capture ? "■ 停止并使用" : referenceBlob ? "● 重新录制" : "● 录制参考声音"}</button>
-        <button data-personal-voice-action="replay" ${referenceBlob ? "" : "disabled"}>▶ 回放参考</button>
-        <button data-personal-voice-action="delete" ${voiceToken ? "" : "disabled"}>删除云端音色</button>
+        <button data-personal-voice-action="record">${capture ? "■ 停止" : referenceBlob ? "● 重录" : "● 开始录音"}</button>
+        <button data-personal-voice-action="replay" ${referenceBlob ? "" : "disabled"}>▶ 回放</button>
+        <button data-personal-voice-action="delete" aria-label="删除云端音色" ${voiceToken ? "" : "disabled"}>删除</button>
       </div>
       <p class="personal-voice-status" role="status">${escapeHtml(status)}</p>
     </section>`;
   }
 
-  function renderButton(text) {
-    return `<button class="personal-voice-play" data-personal-voice-action="generate" data-text="${escapeHtml(text)}" aria-label="用我的声音朗读">我</button>`;
+  function renderButton(text, style = "natural") {
+    return `<button class="personal-voice-play" data-personal-voice-action="generate" data-text="${escapeHtml(text)}" data-style="${escapeHtml(style)}" aria-label="用我的声音朗读" title="用我的声音朗读">${personalVoiceIcon()}</button>`;
   }
 
   function updateUi() {
     document.querySelectorAll(".personal-voice-status").forEach((item) => { item.textContent = status; });
     document.querySelectorAll('[data-personal-voice-action="record"]').forEach((button) => {
-      button.textContent = capture ? "■ 停止并使用" : referenceBlob ? "● 重新录制" : "● 录制参考声音";
+      button.textContent = capture ? "■ 停止" : referenceBlob ? "● 重录" : "● 开始录音";
     });
     document.querySelectorAll('[data-personal-voice-action="replay"]').forEach((button) => { button.disabled = !referenceBlob; });
     document.querySelectorAll('[data-personal-voice-action="delete"]').forEach((button) => { button.disabled = !voiceToken; });
@@ -108,6 +118,7 @@
     if (referenceUrl) URL.revokeObjectURL(referenceUrl);
     referenceUrl = URL.createObjectURL(referenceBlob);
     cache.clear();
+    document.querySelectorAll(".personal-voice-details").forEach((details) => { details.open = false; });
     setStatus(`参考声音已就绪（${Math.min(seconds, maximumSeconds).toFixed(1)} 秒）。点击回答旁的“我”试听。`);
   }
 
@@ -185,29 +196,29 @@
     }
   }
 
-  async function generate(text, button) {
+  async function generate(text, style, button) {
     if (!referenceBlob) {
       setStatus("请先在上方录制 8～15 秒参考声音。");
       document.querySelector(".personal-voice-lab")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (generating) return;
-    if (cache.has(text)) {
-      playGenerated(cache.get(text));
+    const cacheKey = `${style}:${text}`;
+    if (cache.has(cacheKey)) {
+      playGenerated(cache.get(cacheKey));
       setStatus("正在播放本页已生成的个人音色。");
       return;
     }
 
     generating = true;
-    const original = button.textContent;
     button.disabled = true;
-    button.textContent = "…";
+    button.innerHTML = '<span class="personal-voice-loading" aria-hidden="true"></span>';
     try {
       const token = await enroll();
       setStatus("临时音色已创建，正在生成英文语音…");
-      const data = await request({ action: "synthesize", voiceToken: token, text }, 90000);
+      const data = await request({ action: "synthesize", voiceToken: token, text, style }, 90000);
       if (!data.audioUrl) throw new Error("个人音色生成失败。");
-      cache.set(text, data.audioUrl);
+      cache.set(cacheKey, data.audioUrl);
       playGenerated(data.audioUrl);
       setStatus("已生成并播放；本页再次点击不会重复生成计费。可随时删除云端音色。");
     } catch (error) {
@@ -222,7 +233,7 @@
     } finally {
       generating = false;
       button.disabled = false;
-      button.textContent = original;
+      button.innerHTML = personalVoiceIcon();
       updateUi();
     }
   }
@@ -304,7 +315,7 @@
       if (capture) await stopCapture(true); else await startCapture();
     }
     if (action === "replay" && referenceUrl) new Audio(referenceUrl).play();
-    if (action === "generate") await generate(button.dataset.text || "", button);
+    if (action === "generate") await generate(button.dataset.text || "", button.dataset.style || "natural", button);
     if (action === "delete") await removeRemoteVoice();
   }, true);
 

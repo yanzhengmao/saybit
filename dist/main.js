@@ -468,7 +468,8 @@ function renderStudyTabs() {
 }
 
 function renderAnswerCard(answer, sentence) {
-  return `<article class="answer-card"><span>${escapeHtml(answer.label)}</span><div><strong>${escapeHtml(answer.en)}</strong><p>${escapeHtml(answer.cn)}</p></div><div class="example-actions"><button data-action="favorite-tts" data-text="${escapeHtml(answer.en)}" aria-label="播放例句">▶</button>${window.SaybitPersonalVoice?.renderButton(answer.en) || ""}${renderLineFavorite(answer.en, answer.cn, `${sentence.sceneTitle} · ${answer.label}`)}</div></article>`;
+  const voiceStyle = answer.label === "有个性" ? "playful" : answer.label === "能回答" ? "clear" : "natural";
+  return `<article class="answer-card"><span>${escapeHtml(answer.label)}</span><div><strong>${escapeHtml(answer.en)}</strong><p>${escapeHtml(answer.cn)}</p></div><div class="example-actions"><button data-action="favorite-tts" data-text="${escapeHtml(answer.en)}" aria-label="播放例句">▶</button>${window.SaybitPersonalVoice?.renderButton(answer.en, voiceStyle) || ""}${renderLineFavorite(answer.en, answer.cn, `${sentence.sceneTitle} · ${answer.label}`)}</div></article>`;
 }
 
 function renderLearnPage(sentence, lesson) {

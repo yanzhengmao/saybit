@@ -6,6 +6,11 @@ const MAX_AUDIO_BYTES = 4_000_000;
 const TOKEN_TTL_SECONDS = 2 * 60 * 60;
 const RATE_WINDOW_SECONDS = 60;
 const ACTION_RATE_LIMITS = { enroll: 2, synthesize: 6 };
+const STYLE_INSTRUCTIONS = Object.freeze({
+  clear: "Speak clearly and warmly, with natural stress and pauses. Sound friendly, not like an announcer.",
+  natural: "Speak in a relaxed, confident conversation. Vary the pitch naturally and emphasize the key words.",
+  playful: "Speak to a close friend with light teasing and lively rhythm. Keep it natural, not theatrical.",
+});
 const ALLOWED_APP_ORIGINS = new Set([
   "http://localhost",
   "https://localhost",
@@ -83,9 +88,13 @@ async function handlePost({ request, env }) {
     if (!text) return jsonError("TEXT_REQUIRED", "缺少要朗读的英文。", 400);
     if (text.length > MAX_TEXT_LENGTH) return jsonError("TEXT_TOO_LONG", "单次朗读不能超过 300 个字符。", 400);
     if (!isEnglishText(text)) return jsonError("ENGLISH_REQUIRED", "个人音色实验当前只朗读英文。", 400);
+    const style = cleanText(input.style, 16);
+    if (style && !Object.hasOwn(STYLE_INSTRUCTIONS, style)) {
+      return jsonError("STYLE_INVALID", "朗读语气不正确。", 400);
+    }
 
     await waitUntilVoiceReady(payload.voiceId, env);
-    const audioUrl = await synthesize(text, payload.voiceId, env);
+    const audioUrl = await synthesize(text, payload.voiceId, style || "natural", env);
     return Response.json(
       { audioUrl, model: MODEL },
       { headers: { "Cache-Control": "private, no-store, max-age=0" } },
@@ -189,7 +198,7 @@ async function waitUntilVoiceReady(voiceId, env) {
   throw new ServiceError("VOICE_PREPARING", "个人音色准备时间较长，请再等几秒后点击同一按钮。", 409);
 }
 
-async function synthesize(text, voiceId, env) {
+async function synthesize(text, voiceId, style, env) {
   const data = await dashscopeJson(env, "/api/v1/services/audio/tts/SpeechSynthesizer", {
     model: MODEL,
     input: {
@@ -199,6 +208,7 @@ async function synthesize(text, voiceId, env) {
       sample_rate: 24000,
       language_hints: ["en"],
       rate: 0.95,
+      instruction: STYLE_INSTRUCTIONS[style],
     },
   });
   const audioUrl = normalizeAliyunAudioUrl(data?.output?.audio?.url);

@@ -9,8 +9,8 @@ const [htmlResponse, serviceWorkerResponse, retiredTodayResponse, retiredImageRe
 ]);
 assert.equal(htmlResponse.status, 200);
 assert.equal(serviceWorkerResponse.status, 200);
-assert.match(await htmlResponse.text(), /main\.js\?v=49/);
-assert.match(await serviceWorkerResponse.text(), /saybit-static-v49/);
+assert.match(await htmlResponse.text(), /main\.js\?v=53/);
+assert.match(await serviceWorkerResponse.text(), /saybit-static-v53/);
 assert.equal(retiredTodayResponse.status, 410);
 assert.equal(retiredImageResponse.status, 410);
 
@@ -41,4 +41,4 @@ assert.doesNotMatch(data.english, /\b(?:I['â€™](?:m|ve|ll|d)|(?:you|we|they)['â€
 assert.doesNotMatch(data.english, /\b(?:a|an|the|to|with|from|of|and|but|or|because|if|when|my|your|our|their)\s*[.!?]?$/i);
 assert.ok(data.english.split(/\s+/).length <= 40);
 
-console.log(`PASS: v49 HTML and production translation (${data.model}, ${Date.now() - startedAt} ms): ${data.english}`);
+console.log(`PASS: v53 HTML and production translation (${data.model}, ${Date.now() - startedAt} ms): ${data.english}`);

@@ -16,17 +16,26 @@ const main = fs.readFileSync("app/main.js", "utf8");
 const client = fs.readFileSync("app/personal-voice.js", "utf8");
 const api = fs.readFileSync("functions/api/personal-voice.js", "utf8");
 const worker = fs.readFileSync("app/service-worker.js", "utf8");
-assert.match(html, /personal-voice\.js\?v=52/);
-assert.match(html, /personal-voice\.css\?v=52/);
+assert.match(html, /personal-voice\.js\?v=53/);
+assert.match(html, /main\.js\?v=53/);
+assert.match(html, /personal-voice\.css\?v=53/);
 assert.match(main, /SaybitPersonalVoice\?\.renderSetup/);
 assert.match(main, /SaybitPersonalVoice\?\.renderButton/);
 assert.match(client, /minimumSeconds = 8/);
+assert.match(client, /你准备好了吗/);
+assert.match(client, /personal-voice-details/);
+assert.match(client, /data-style=/);
+assert.match(client, /personalVoiceIcon/);
+assert.match(client, /viewBox="0 0 24 24"/);
 assert.match(client, /data-personal-voice-action="delete"/);
 assert.match(client, /new Blob\(\[buffer\], \{ type: "audio\/wav" \}\)/);
 assert.doesNotMatch(client, /DASHSCOPE_API_KEY/);
 assert.match(api, /cosyvoice-v3\.5-flash/);
+const instructions = [...api.matchAll(/(?:clear|natural|playful): "([^"]+)"/g)].map((match) => match[1]);
+assert.equal(instructions.length, 3);
+assert.equal(instructions.every((instruction) => instruction.length <= 100), true);
 assert.match(api, /X-DashScope-OssResourceResolve/);
-assert.match(worker, /saybit-static-v52/);
+assert.match(worker, /saybit-static-v53/);
 
 function enrollRequest({ type = "audio/wav", bytes = 256, ip = "192.0.2.80", origin } = {}) {
   const form = new FormData();
@@ -88,6 +97,7 @@ globalThis.fetch = async (url, options = {}) => {
   assert.equal(body.input.voice, voiceId);
   assert.equal(body.input.language_hints[0], "en");
   assert.equal(body.input.text, "I'm ready for one more game.");
+  assert.match(body.input.instruction, /relaxed, confident conversation/);
   return Response.json({
     output: {
       finish_reason: "stop",
@@ -137,6 +147,13 @@ const chineseText = await onRequestPost({
 });
 assert.equal(chineseText.status, 400);
 assert.equal((await chineseText.json()).error.code, "ENGLISH_REQUIRED");
+
+const invalidStyle = await onRequestPost({
+  request: jsonRequest({ action: "synthesize", voiceToken: enrollment.voiceToken, text: "Hello.", style: "angry" }, { ip: "192.0.2.86" }),
+  env,
+});
+assert.equal(invalidStyle.status, 400);
+assert.equal((await invalidStyle.json()).error.code, "STYLE_INVALID");
 
 const tampered = await onRequestPost({
   request: jsonRequest({ action: "synthesize", voiceToken: `${enrollment.voiceToken}x`, text: "Hello." }, { ip: "192.0.2.85" }),
