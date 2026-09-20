@@ -17,7 +17,7 @@ const client = fs.readFileSync("app/personal-voice.js", "utf8");
 const api = fs.readFileSync("functions/api/personal-voice.js", "utf8");
 const worker = fs.readFileSync("app/service-worker.js", "utf8");
 assert.match(html, /personal-voice\.js\?v=53/);
-assert.match(html, /main\.js\?v=53/);
+assert.match(html, /main\.js\?v=55/);
 assert.match(html, /personal-voice\.css\?v=53/);
 assert.match(main, /SaybitPersonalVoice\?\.renderSetup/);
 assert.match(main, /SaybitPersonalVoice\?\.renderButton/);
@@ -35,7 +35,7 @@ const instructions = [...api.matchAll(/(?:clear|natural|playful): "([^"]+)"/g)].
 assert.equal(instructions.length, 3);
 assert.equal(instructions.every((instruction) => instruction.length <= 100), true);
 assert.match(api, /X-DashScope-OssResourceResolve/);
-assert.match(worker, /saybit-static-v53/);
+assert.match(worker, /saybit-static-v55/);
 
 function enrollRequest({ type = "audio/wav", bytes = 256, ip = "192.0.2.80", origin } = {}) {
   const form = new FormData();

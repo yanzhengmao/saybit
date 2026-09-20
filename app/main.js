@@ -8,12 +8,14 @@ const keys = {
   favoriteWords: "saybit-favorite-words",
   slow: "saybit-slow",
   programStart: "saybit-banter-program-start",
+  selectedScene: "saybit-selected-scene",
   userVoice: "saybit-user-voice",
   partnerVoice: "saybit-partner-voice",
 };
 
 let sentences = [];
 let reviewSentenceId = null;
+let selectedSceneId = localStorage.getItem(keys.selectedScene) || "badminton-banter";
 let recorder = null;
 let recordingChunks = [];
 let recordingUrl = null;
@@ -49,6 +51,52 @@ function questionCn(text) {
   return questionTranslations[text] || "场景提问";
 }
 
+function installExtraCourses() {
+  (window.extraCoursePacks || []).forEach((pack) => {
+    pack.days.forEach((day, index) => {
+      const [goal, question, questionCnText, variants, answerEn, answerCn, transfer, words, fun] = day;
+      const id = `${pack.id}-${String(index + 1).padStart(2, "0")}`;
+      const normalizedVariants = variants.map((item) => typeof item === "string" ? [item, `同义问法：${questionCnText}`] : item);
+      const variantQuestions = normalizedVariants.map(([en]) => en);
+      normalizedVariants.forEach(([en, cn]) => { questionTranslations[en] = cn; });
+      questionTranslations[question] = questionCnText;
+      curriculum[id] = {
+        goal,
+        question,
+        questionCn: questionCnText,
+        variants: variantQuestions,
+        answers: ["能回答", "说自然", "有个性"].map((label, answerIndex) => ({ label, en: answerEn[answerIndex], cn: answerCn[answerIndex] })),
+        transfer,
+        test: [question, ...variantQuestions],
+        humor: fun.map((item, funIndex) => {
+          const [en, cn] = item.split("|");
+          return { type: funIndex < 2 ? "轻松吐槽" : "自信开麦", en, cn };
+        }),
+      };
+      const prompts = [[question, questionCnText, answerEn[1], answerCn[1]], [normalizedVariants[0][0], normalizedVariants[0][1], answerEn[0], answerCn[0]], [normalizedVariants[1][0], normalizedVariants[1][1], answerEn[2], answerCn[2]]];
+      const vocabulary = words.map((item) => { const [word, meaning] = item.split("|"); return { word, meaning }; });
+      sentences.push({
+        id,
+        sceneId: pack.id,
+        scene: `${pack.name} · ${pack.subtitle}`,
+        sceneTitle: goal,
+        sceneDay: index + 1,
+        sceneDuration: 7,
+        tone: pack.tone,
+        en: question,
+        cn: questionCnText,
+        dialogue: prompts.flatMap(([q, qc, a, ac]) => [
+          { speaker: pack.partner, role: "partner", en: q, cn: qc },
+          { speaker: "你", role: "user", en: a, cn: ac },
+        ]),
+        dailyExpressions: curriculum[id].humor.slice(0, 2),
+        phrase: answerEn,
+        vocabulary,
+      });
+    });
+  });
+}
+
 function alignCourses() {
   const savedWords = readJson(keys.favoriteWords, []);
   savedWords.forEach(item => {
@@ -72,7 +120,7 @@ function alignCourses() {
     sentence.vocabulary = rows[3].map(entry => { const [word, meaning] = entry.split("|"); return { word, meaning }; });
     sentence.phrase = pairs.map(row => row[2]);
   });
-  curriculum["badminton-07"].test = Object.values(curriculum).flatMap(lesson => lesson.test);
+  curriculum["badminton-07"].test = sceneSentences("badminton-banter").flatMap((item) => curriculum[item.id].test);
 }
 
 function migrateFavorites() {
@@ -108,28 +156,32 @@ function dateKey() {
   }).format(new Date());
 }
 
-function programStartDate() {
-  let startDate = localStorage.getItem(keys.programStart);
+function programStartDate(sceneId = selectedSceneId, persist = true) {
+  const storageKey = sceneId === "badminton-banter" ? keys.programStart : `${keys.programStart}:${sceneId}`;
+  let startDate = localStorage.getItem(storageKey);
   if (!startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !Number.isFinite(Date.parse(startDate))) {
     startDate = dateKey();
-    localStorage.setItem(keys.programStart, startDate);
+    if (persist) localStorage.setItem(storageKey, startDate);
   }
   return startDate;
 }
 
-function dayNumber() {
+function dayNumber(sceneId = selectedSceneId, persist = sceneId === selectedSceneId) {
   const todayTime = new Date(`${dateKey()}T00:00:00+08:00`).getTime();
-  const startTime = new Date(`${programStartDate()}T00:00:00+08:00`).getTime();
+  const startTime = new Date(`${programStartDate(sceneId, persist)}T00:00:00+08:00`).getTime();
   return Math.max(0, Math.floor((todayTime - startTime) / 86400000));
 }
 
 function todaySentence() {
-  return sentences[dayNumber() % sentences.length];
+  const sceneItems = sceneSentences(selectedSceneId);
+  const available = sceneItems.length ? sceneItems : sceneSentences("badminton-banter");
+  return available[dayNumber(available[0].sceneId) % available.length];
 }
 
 function isSentenceUnlocked(sentence) {
-  const index = sentences.findIndex((item) => item.id === sentence.id);
-  return index >= 0 && index <= Math.min(dayNumber(), sentences.length - 1);
+  const sceneItems = sceneSentences(sentence.sceneId);
+  const index = sceneItems.findIndex((item) => item.id === sentence.id);
+  return index >= 0 && index <= Math.min(dayNumber(sentence.sceneId, false), sceneItems.length - 1);
 }
 
 function canReviewSentence(sentence) {
@@ -319,12 +371,10 @@ function renderUnlockedScenes() {
     .map((sceneId) => {
       const items = sceneSentences(sceneId).filter(isSentenceUnlocked);
       if (!items.length) return "";
+      const sceneName = items[0].scene.split("·")[0].trim();
       return `
-        <section class="unlocked-scene">
-          <div class="scene-list-heading">
-            <strong>${escapeHtml(items[0].sceneTitle)}</strong>
-            <span>已解锁 ${items.length}/${items[0].sceneDuration}</span>
-          </div>
+        <details class="history-directory unlocked-course-directory">
+          <summary><span><i>COURSE</i><strong>${escapeHtml(sceneName)}</strong></span><em>已解锁 ${items.length}/${items[0].sceneDuration}</em></summary>
           <div class="review-list">
             ${items
               .map(
@@ -337,7 +387,7 @@ function renderUnlockedScenes() {
               )
               .join("")}
           </div>
-        </section>
+        </details>
       `;
     })
     .join("");
@@ -356,7 +406,7 @@ function renderHistory() {
       <p class="eyebrow">SAYBIT · GOALS</p>
       <h1>学习历史</h1>
       <p class="muted">${completed.length ? `已完成 ${completed.length} 个沟通目标，按场景整理。` : "完成当天的随机验收后，沟通目标会记录在这里。"}</p>
-      <section class="unlocked-scene"><h2>已开放课程 · 随时补学</h2>${sentences.filter(isSentenceUnlocked).map(s => `<p><button data-action="review" data-id="${escapeHtml(s.id)}">第 ${s.sceneDay} 天 · ${escapeHtml(curriculum[s.id].goal)}</button></p>`).join("")}</section><div class="history-directories">
+      <section class="course-library"><h2>已开放课程 · 随时补学</h2><div class="history-directories unlocked-directories">${renderUnlockedScenes()}</div></section><div class="history-directories">
         ${sceneNames.length ? sceneNames.map((sceneName,index) => {
           const items = completed.filter((item) => item.scene === sceneName);
           return `<details class="history-directory" ${index===0?"open":""}><summary><span><i>SCENE</i><strong>${escapeHtml(sceneName)}</strong></span><em>${items.length} 个目标</em></summary><div class="history-goals">${items.map(({record,sentence,lesson}) => `<article><div class="goal-date"><span>${escapeHtml(record.date)}</span><em>第 ${sentence.sceneDay} 天</em></div><h2>${escapeHtml(lesson.goal)}</h2><p>${record.courseVersion === 42 ? `首次完成 ${escapeHtml(record.date)} · 最近练习 ${escapeHtml(record.lastPracticed || record.date)} · ${record.practices || 1} 次` : "旧版练习记录 · 新目标待重练"}</p><div class="goal-question"><strong>${escapeHtml(lesson.question)}</strong><span>${escapeHtml(lesson.questionCn)}</span></div><button data-action="review" data-id="${escapeHtml(sentence.id)}">重新训练</button></article>`).join("")}</div></details>`;
@@ -467,6 +517,11 @@ function renderStudyTabs() {
   return `<nav class="study-tabs">${[["learn","开口训练"],["fun","嘴强加餐"],["words","场景词库"]].map(([id,label]) => `<button class="${activeStudyTab === id ? "active" : ""}" data-action="study-tab" data-tab="${id}">${label}</button>`).join("")}</nav>`;
 }
 
+function renderScenePicker() {
+  const scenes = [...new Map(sentences.map((item) => [item.sceneId, item])).entries()];
+  return `<div class="scene-picker" aria-label="选择课程场景">${scenes.map(([sceneId, item]) => `<button class="${sceneId === selectedSceneId ? "active" : ""}" data-action="scene-select" data-scene-id="${escapeHtml(sceneId)}"><strong>${escapeHtml(item.scene.split("·")[0].trim())}</strong><span>7天</span></button>`).join("")}</div>`;
+}
+
 function renderAnswerCard(answer, sentence) {
   const voiceStyle = answer.label === "有个性" ? "playful" : answer.label === "能回答" ? "clear" : "natural";
   return `<article class="answer-card"><span>${escapeHtml(answer.label)}</span><div><strong>${escapeHtml(answer.en)}</strong><p>${escapeHtml(answer.cn)}</p></div><div class="example-actions"><button data-action="favorite-tts" data-text="${escapeHtml(answer.en)}" aria-label="播放例句">▶</button>${window.SaybitPersonalVoice?.renderButton(answer.en, voiceStyle) || ""}${renderLineFavorite(answer.en, answer.cn, `${sentence.sceneTitle} · ${answer.label}`)}</div></article>`;
@@ -507,7 +562,7 @@ function renderWordsPage(sentence) {
 function renderToday() {
   const sentence = activeSentence();
   const lesson = curriculum[sentence.id] || curriculum["badminton-01"];
-  app.innerHTML = `<section class="page today-v2"><header><div><p class="eyebrow">SAYBIT · SCENE TRAINING</p><p class="muted">${escapeHtml(sentence.scene)} · 第 ${sentence.sceneDay}/7 天</p></div><span class="header-tag">${escapeHtml(sentence.tone||"嘴贫")}</span></header>${renderStudyTabs()}<article class="study-card">${activeStudyTab==="learn"?renderLearnPage(sentence,lesson):activeStudyTab==="fun"?renderFunPage(sentence,lesson):renderWordsPage(sentence)}<p class="notice" data-notice></p></article></section><nav class="nav"><a class="active" href="#today">今天</a><a href="#history">历史</a><a href="#favorites">收藏夹</a></nav>`;
+  app.innerHTML = `<section class="page today-v2"><header><div><p class="eyebrow">SAYBIT · SCENE TRAINING</p><p class="muted">${escapeHtml(sentence.scene)} · 第 ${sentence.sceneDay}/7 天</p></div><span class="header-tag">${escapeHtml(sentence.tone||"嘴贫")}</span></header>${renderScenePicker()}${renderStudyTabs()}<article class="study-card">${activeStudyTab==="learn"?renderLearnPage(sentence,lesson):activeStudyTab==="fun"?renderFunPage(sentence,lesson):renderWordsPage(sentence)}<p class="notice" data-notice></p></article></section><nav class="nav"><a class="active" href="#today">今天</a><a href="#history">历史</a><a href="#favorites">收藏夹</a></nav>`;
 }
 
 function render() {
@@ -673,6 +728,15 @@ document.addEventListener("click", (event) => {
   if (action === "study-tab") {
     activeStudyTab = button.dataset.tab || "learn";
     render();
+  }
+
+  if (action === "scene-select") {
+    selectedSceneId = button.dataset.sceneId || "badminton-banter";
+    localStorage.setItem(keys.selectedScene, selectedSceneId);
+    reviewSentenceId = null;
+    activeStudyTab = "learn";
+    render();
+    return;
   }
 
   if (action === "lesson-prev" || action === "lesson-next") {
@@ -902,6 +966,8 @@ async function start() {
       throw new Error("sentences.json 没有可用句子");
     }
     sentences = data;
+    installExtraCourses();
+    if (!sentences.some((item) => item.sceneId === selectedSceneId)) selectedSceneId = "badminton-banter";
     alignCourses();
     migrateFavorites();
     programStartDate();

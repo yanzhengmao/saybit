@@ -1,16 +1,25 @@
 import assert from "node:assert/strict";
 
 const baseUrl = (process.env.SAYBIT_PRODUCTION_URL || "https://one-sentence-english.pages.dev").replace(/\/$/, "");
-const [htmlResponse, serviceWorkerResponse, retiredTodayResponse, retiredImageResponse] = await Promise.all([
+const [htmlResponse, serviceWorkerResponse, coursePacksResponse, retiredTodayResponse, retiredImageResponse] = await Promise.all([
   fetch(`${baseUrl}/`, { cache: "no-store" }),
   fetch(`${baseUrl}/service-worker.js`, { cache: "no-store" }),
+  fetch(`${baseUrl}/extra-courses.js`, { cache: "no-store" }),
   fetch(`${baseUrl}/api/today`, { cache: "no-store" }),
   fetch(`${baseUrl}/api/image?id=1`, { cache: "no-store" }),
 ]);
 assert.equal(htmlResponse.status, 200);
 assert.equal(serviceWorkerResponse.status, 200);
-assert.match(await htmlResponse.text(), /main\.js\?v=53/);
-assert.match(await serviceWorkerResponse.text(), /saybit-static-v53/);
+assert.equal(coursePacksResponse.status, 200);
+const html = await htmlResponse.text();
+const serviceWorker = await serviceWorkerResponse.text();
+assert.match(html, /main\.js\?v=55/);
+assert.match(html, /extra-courses\.js\?v=54/);
+assert.match(serviceWorker, /saybit-static-v55/);
+const coursePacks = await coursePacksResponse.text();
+assert.match(coursePacks, /id: "supermarket"/);
+assert.match(coursePacks, /id: "interview"/);
+assert.match(coursePacks, /id: "swimming"/);
 assert.equal(retiredTodayResponse.status, 410);
 assert.equal(retiredImageResponse.status, 410);
 
@@ -41,4 +50,4 @@ assert.doesNotMatch(data.english, /\b(?:I['â€™](?:m|ve|ll|d)|(?:you|we|they)['â€
 assert.doesNotMatch(data.english, /\b(?:a|an|the|to|with|from|of|and|but|or|because|if|when|my|your|our|their)\s*[.!?]?$/i);
 assert.ok(data.english.split(/\s+/).length <= 40);
 
-console.log(`PASS: v53 HTML and production translation (${data.model}, ${Date.now() - startedAt} ms): ${data.english}`);
+console.log(`PASS: v55 HTML, course packs, and production translation (${data.model}, ${Date.now() - startedAt} ms): ${data.english}`);

@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-线上版本与当前工作区均为 v53。MVP 聚焦“场景沟通目标 + 有梗表达”，首个场景为羽毛球 7 天课程。
+线上版本与当前工作区均为 v55。产品现有羽毛球、超市购物、求职面试和游泳馆四个 7 天场景课程。
 
 - 开口训练：理解提问、学习回答、双角色对话、替换练习、随机开口自测，分五步展示。
 - 嘴强加餐：每天两句轻松吐槽、两句自信开麦，可独立播放及收藏。
@@ -101,10 +101,10 @@ Build > Generate Signed App Bundle / APK > Android App Bundle
 
 ## Cloudflare Pages 部署
 
-当前 v53 部署地址：
+当前 v55 部署地址：
 
 ```text
-https://acd882e3.one-sentence-english.pages.dev
+https://ab90f27d.one-sentence-english.pages.dev
 ```
 
 项目默认地址：
@@ -140,6 +140,6 @@ npm run check:production
 
 `app/main.js` 实现页面与交互；`app/sentences.json` 保留基础场景内容；`app/course-alignment.js` 提供目标问答和词汇，启动时对齐到当前课程。`dist/` 是构建产物。
 
-课程内容目前随应用打包，不使用 D1 内容源；`functions/api/translate-answer.js` 先用专用翻译模型 `@cf/meta/m2m100-1.2b` 生成完整直译，再用支持普通话的 `@cf/aisingapore/gemma-sea-lion-v4-27b-it` 结合场景润色。润色结果会校验语义分句数量、开头同意或拒绝、残句、关键词覆盖、长度及中英混合；不合格时返回已校验的完整直译。翻译接口按 Cloudflare 提供的来源 IP 每分钟最多请求 10 次，浏览器 Client ID 仅在本地开发等没有来源 IP 的环境中兜底；当前仍是实例内突发保护，生产级跨实例防滥用还需要 Cloudflare WAF 限流。`functions/api/personal-voice.js` 使用服务器端百炼 Key 获取临时上传凭证、创建 `cosyvoice-v3.5-flash` 音色、查询审核状态、合成和删除音色；前端只持有绑定 Client ID 的短期签名令牌。每个来源每分钟最多创建 2 次音色、合成 6 次，删除不计入额度。Android 容器会请求正式 HTTPS API，接口仅对受信任的 Capacitor 本地来源开放跨域。当前工作区 Service Worker 缓存版本为 v53，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
+课程内容目前随应用打包，不使用 D1 内容源；新增场景课程集中在 `app/extra-courses.js`。`functions/api/translate-answer.js` 先用专用翻译模型 `@cf/meta/m2m100-1.2b` 生成完整直译，再用支持普通话的 `@cf/aisingapore/gemma-sea-lion-v4-27b-it` 结合场景润色。润色结果会校验语义分句数量、开头同意或拒绝、残句、关键词覆盖、长度及中英混合；不合格时返回已校验的完整直译。翻译接口按 Cloudflare 提供的来源 IP 每分钟最多请求 10 次，浏览器 Client ID 仅在本地开发等没有来源 IP 的环境中兜底；当前仍是实例内突发保护，生产级跨实例防滥用还需要 Cloudflare WAF 限流。`functions/api/personal-voice.js` 使用服务器端百炼 Key 获取临时上传凭证、创建 `cosyvoice-v3.5-flash` 音色、查询审核状态、合成和删除音色；前端只持有绑定 Client ID 的短期签名令牌。每个来源每分钟最多创建 2 次音色、合成 6 次，删除不计入额度。Android 容器会请求正式 HTTPS API，接口仅对受信任的 Capacitor 本地来源开放跨域。当前工作区 Service Worker 缓存版本为 v54，并排除 `/api/` 和跨域请求。录音仅在会话内存中保存，学习和收藏数据保存在当前站点的本地存储中。
 
 回归检查覆盖模拟状态下的课程对齐、翻译、个人音色接口校验、导航、音色选择、收藏迁移、存储异常、分页、录音停止及完成去重；Android Manifest 已声明录音权限，手机运行时授权、实际音色、离线升级还需要真机测试。当前尚无 iOS 工程或 TestFlight 构建。
