@@ -468,7 +468,7 @@ function renderStudyTabs() {
 }
 
 function renderAnswerCard(answer, sentence) {
-  return `<article class="answer-card"><span>${escapeHtml(answer.label)}</span><div><strong>${escapeHtml(answer.en)}</strong><p>${escapeHtml(answer.cn)}</p></div><div class="example-actions"><button data-action="favorite-tts" data-text="${escapeHtml(answer.en)}" aria-label="播放例句">▶</button>${renderLineFavorite(answer.en, answer.cn, `${sentence.sceneTitle} · ${answer.label}`)}</div></article>`;
+  return `<article class="answer-card"><span>${escapeHtml(answer.label)}</span><div><strong>${escapeHtml(answer.en)}</strong><p>${escapeHtml(answer.cn)}</p></div><div class="example-actions"><button data-action="favorite-tts" data-text="${escapeHtml(answer.en)}" aria-label="播放例句">▶</button>${window.SaybitPersonalVoice?.renderButton(answer.en) || ""}${renderLineFavorite(answer.en, answer.cn, `${sentence.sceneTitle} · ${answer.label}`)}</div></article>`;
 }
 
 function renderLearnPage(sentence, lesson) {
@@ -476,7 +476,7 @@ function renderLearnPage(sentence, lesson) {
   if (!assessments.has(sentence.id)) assessments.set(sentence.id, shuffleQuestions(lesson.test).slice(0,3));
   const pages = [
     `<section class="lesson-page"><p class="section-label">先听懂问题</p><div class="playable-question"><h2>${escapeHtml(lesson.question)}</h2><button data-action="favorite-tts" data-text="${escapeHtml(lesson.question)}" aria-label="播放主问题">▶</button></div><p class="meaning">${escapeHtml(lesson.questionCn)}</p><div class="question-variants"><span>你还可能听到</span>${lesson.variants.map((item) => `<div><p><strong>“${escapeHtml(item)}”</strong><small>${escapeHtml(questionCn(item))}</small></p><button data-action="favorite-tts" data-text="${escapeHtml(item)}" aria-label="播放问题">▶</button></div>`).join("")}</div></section>`,
-    `<section class="lesson-page"><p class="section-label">主问题三档回答 · 其他问题怎么答</p><div class="answer-list">${lesson.answers.map((item) => renderAnswerCard(item, sentence)).join("")}${window.SaybitPersonalAnswers?.render(lesson.question, lesson.questionCn) || ""}</div></section>`,
+    `<section class="lesson-page"><p class="section-label">主问题三档回答 · 其他问题怎么答</p>${window.SaybitPersonalVoice?.renderSetup() || ""}<div class="answer-list">${lesson.answers.map((item) => renderAnswerCard(item, sentence)).join("")}${window.SaybitPersonalAnswers?.render(lesson.question, lesson.questionCn) || ""}</div></section>`,
     `<section class="lesson-page"><div class="context-heading"><div><p class="section-label">放进真实对话</p><h2>听完，再扮演“你”</h2></div><button data-action="dialogue-all">▶ 播放整段</button></div><ul class="lesson-dialogue">${renderDialogue(sentence)}</ul>${renderVoiceControls()}</section>`,
     `<section class="lesson-page"><p class="section-label">把答案变成自己的</p><h2>替换练习</h2><p class="transfer-task">${escapeHtml(lesson.transfer)}</p><button class="record-practice" data-action="record">● 用自己的答案说一次</button><p class="note">不用和示例完全一样，能快速表达清楚才算掌握。</p></section>`,
     `<section class="lesson-page"><p class="section-label">随机开口自测</p><h2>不看答案，逐题开口</h2><button data-action="retry-test">重新抽题</button><div class="test-questions">${assessments.get(sentence.id).map((item,index) => `<article><span>0${index+1}</span><div><strong>${escapeHtml(item)}</strong><small>${escapeHtml(questionCn(item))}</small></div><button data-action="favorite-tts" data-text="${escapeHtml(item)}">▶ 听题</button></article>`).join("")}</div><p class="pass-rule">自我检查：能否独立回答并补充信息？完成仅代表练习记录，不是系统判定掌握。</p></section>`,
@@ -550,6 +550,7 @@ function stopMedia() {
   recordingGeneration++;
   if (recorder?.state === "recording") recorder.stop();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  window.SaybitPersonalVoice?.stop();
 }
 
 async function toggleRecording(button) {

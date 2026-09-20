@@ -10,7 +10,7 @@
 - App 名称：`Saybit`。
 - Web 资产目录：`app/`。
 - 当前未接入 Google Play Billing、账号、云同步或统计后台。
-- 当前 `AndroidManifest.xml` 只有网络权限，尚未声明 `android.permission.RECORD_AUDIO`；修复前不能将 Android 录音视为可用。
+- v52 工作区已在 `AndroidManifest.xml` 声明 `android.permission.RECORD_AUDIO`；仍需在 Android 真机验证 WebView 运行时授权、普通跟读录音和个人音色参考录音。
 
 ## 构建前置条件
 
@@ -32,7 +32,7 @@ npm.cmd run android:open
 打开 Android Studio 后：
 
 1. 完成 Gradle Sync。
-2. 补充并验证麦克风权限及运行时授权流程。
+2. 验证麦克风运行时授权流程。
 3. 使用真机测试系统 TTS、录音、回放、本地存储、离线缓存和返回导航。
 4. 生成 Debug 包进行内部验证。
 5. 准备 Google Play 封闭测试时生成 signed AAB。

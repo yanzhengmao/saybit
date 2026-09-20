@@ -6,8 +6,8 @@ const main = fs.readFileSync("app/main.js", "utf8");
 const script = fs.readFileSync("app/personal-answers.js", "utf8");
 const style = fs.readFileSync("app/personal-answers.css", "utf8");
 
-assert.match(html, /main\.js\?v=49/);
-assert.match(html, /personal-answers\.js\?v=49/);
+assert.match(html, /main\.js\?v=50/);
+assert.match(html, /personal-answers\.js\?v=50/);
 assert.match(main, /SaybitPersonalAnswers\?\.render/);
 assert.doesNotMatch(script, /MutationObserver/);
 assert.doesNotMatch(script, /\.question-variants > div/);

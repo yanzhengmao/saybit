@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars for local `npm run dev:ai` testing.
+DASHSCOPE_API_KEY=sk-your-beijing-api-key
+# Optional but recommended: use the dedicated Beijing workspace domain.
+# DASHSCOPE_WORKSPACE_ID=llm-your-workspace-id
+# Optional locally; set a separate random secret in production.
+# PERSONAL_VOICE_TOKEN_SECRET=replace-with-a-long-random-secret
