@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#315d4d" />
+    <title>Saybit · 开口优先</title>
+    <link rel="stylesheet" href="./conversation.css" />
+  </head>
+  <body>
+    <main class="app-shell" id="app">
+
+      <section class="screen active" id="screen-home">
+        <header class="home-header">
+          <p class="eyebrow">SAYBIT</p>
+          <button class="voice-entry" id="voiceEntryBtn" type="button">🎙 我的音色</button>
+        </header>
+        <h1 class="home-title">今天想说点什么？</h1>
+        <p class="muted">选一个场景，开口就行，说什么都算数。</p>
+
+        <article class="current-scene">
+          <span class="scene-emoji" id="currentEmoji">☕</span>
+          <h2 id="currentTitle">咖啡店点单</h2>
+          <p class="scene-goal">约 3 个沟通目标 · 5 分钟 · 说什么都行</p>
+          <button class="primary-btn" id="startBtn" type="button">开始对话</button>
+        </article>
+
+        <div class="scene-switch"><strong>换个场景</strong></div>
+        <div class="scene-grid" id="sceneGrid"></div>
+
+        <nav class="nav">
+          <button class="active" type="button" data-go="home">对话</button>
+          <button type="button" data-go="history">历史</button>
+          <button type="button" data-go="favorites">收藏夹</button>
+        </nav>
+      </section>
+
+      <section class="screen" id="screen-chat">
+        <header class="chat-topbar">
+          <button class="chat-back" type="button" data-go="home" aria-label="返回首页">←</button>
+          <span class="chat-scene-name" id="chatSceneName"></span>
+          <span class="goal-dots" id="goalDots"></span>
+        </header>
+        <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+        <div class="chat-console">
+          <button class="record-btn" id="recordBtn" type="button" aria-label="按住说话">🎤</button>
+          <p class="record-hint" id="recordHint">按住说话，松开发送</p>
+          <button class="end-link" id="endLink" type="button">结束本次对话</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-history">
+        <p class="eyebrow">SAYBIT</p>
+        <h1 class="home-title">学习历史</h1>
+        <div class="scene-grid" id="historyList" style="grid-template-columns:1fr"></div>
+        <nav class="nav">
+          <button type="button" data-go="home">对话</button>
+          <button class="active" type="button" data-go="history">历史</button>
+          <button type="button" data-go="favorites">收藏夹</button>
+        </nav>
+      </section>
+
+      <section class="screen" id="screen-favorites">
+        <p class="eyebrow">SAYBIT</p>
+        <h1 class="home-title">收藏夹</h1>
+        <div id="favoriteList"></div>
+        <nav class="nav">
+          <button type="button" data-go="home">对话</button>
+          <button type="button" data-go="history">历史</button>
+          <button class="active" type="button" data-go="favorites">收藏夹</button>
+        </nav>
+      </section>
+
+      <section class="screen" id="screen-end">
+        <div class="end-hero">
+          <span class="celebrate">🎉</span>
+          <h1 id="endTitle"></h1>
+        </div>
+        <article class="highlight-card">
+          <span class="section-label">你的表达亮点</span>
+          <p lang="en" id="highlightText"></p>
+          <span class="from" id="highlightFrom"></span>
+        </article>
+        <p class="light-feedback" id="lightFeedback"></p>
+        <div class="end-actions">
+          <button class="primary-btn" id="favTodayBtn" type="button">收藏今天的表达</button>
+          <button class="secondary-btn" id="againBtn" type="button">再练一个场景</button>
+        </div>
+      </section>
+
+      <aside class="feedback-card" id="feedbackCard" aria-label="表达反馈">
+        <div class="transcript">我听到你说的是：<p lang="en" id="transcriptText"></p></div>
+        <p class="praise" id="praiseText"></p>
+        <p class="feedback-label">这样说更地道</p>
+        <div id="toneList"></div>
+        <p class="tone-note" id="toneNote">调侃档：和熟人这么说 😄</p>
+        <button class="primary-btn" id="continueBtn" type="button">继续 →</button>
+      </aside>
+
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+    <script src="./conversation.js"></script>
+  </body>
+</html>

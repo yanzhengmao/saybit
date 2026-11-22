@@ -17,3 +17,6 @@ edge-error*.txt
 page-*.png
 server-*.txt
 scripts/debug-browser.mjs
+
+# Local agent tooling (third-party design skill, not app code)
+.kimi-code/
