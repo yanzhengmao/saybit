@@ -1,14 +1,14 @@
 const SEEDS = [
-  { theme: "咖啡店点单", emoji: "☕", partnerRole: "店员" },
-  { theme: "餐厅点餐", emoji: "🍜", partnerRole: "服务员" },
-  { theme: "超市购物", emoji: "🛒", partnerRole: "店员" },
-  { theme: "机场值机", emoji: "✈️", partnerRole: "地勤人员" },
-  { theme: "酒店入住", emoji: "🏨", partnerRole: "前台" },
-  { theme: "健身房", emoji: "💪", partnerRole: "教练" },
-  { theme: "求职面试", emoji: "💼", partnerRole: "面试官" },
-  { theme: "看医生", emoji: "🩺", partnerRole: "医生" },
-  { theme: "租房看房", emoji: "🏠", partnerRole: "房东" },
-  { theme: "聚会认识新朋友", emoji: "🎈", partnerRole: "新朋友" },
+  { theme: "咖啡店点单", emoji: "☕", partnerRole: "店员", subs: ["点咖啡", "找座位", "结账打包"] },
+  { theme: "餐厅点餐", emoji: "🍜", partnerRole: "服务员", subs: ["看菜单点菜", "催菜换菜", "结账打包"] },
+  { theme: "超市购物", emoji: "🛒", partnerRole: "店员", subs: ["问商品位置", "问价格优惠", "退换货"] },
+  { theme: "机场值机", emoji: "✈️", partnerRole: "地勤人员", subs: ["办登机牌", "托运行李", "选座位"] },
+  { theme: "酒店入住", emoji: "🏨", partnerRole: "前台", subs: ["办理入住", "提房间要求", "延后退房"] },
+  { theme: "健身房", emoji: "💪", partnerRole: "教练", subs: ["问器械用法", "请教练指导", "办会员卡"] },
+  { theme: "求职面试", emoji: "💼", partnerRole: "面试官", subs: ["自我介绍", "聊项目经历", "谈薪资福利"] },
+  { theme: "看医生", emoji: "🩺", partnerRole: "医生", subs: ["描述症状", "问检查用药", "预约复诊"] },
+  { theme: "租房看房", emoji: "🏠", partnerRole: "房东", subs: ["问房子情况", "谈租金条款", "约签约"] },
+  { theme: "聚会认识新朋友", emoji: "🎈", partnerRole: "新朋友", subs: ["开场自我介绍", "聊兴趣爱好", "留联系方式"] },
 ];
 
 const KEYS = {
@@ -132,7 +132,7 @@ function renderHome() {
 }
 
 /* ── 场景生成 ─────────────────────── */
-async function startScene(theme) {
+async function startScene(theme, subScene = "") {
   const generation = ++sessionGeneration;
   const seed = SEEDS.find((item) => item.theme === theme) || { theme, partnerRole: "场景搭档", emoji: "💬" };
   try {
@@ -141,14 +141,15 @@ async function startScene(theme) {
   }
   const cache = readJson(KEYS.sceneCache, {});
   const dayKey = shanghaiDayKey();
-  const cacheKey = `${theme}:${dayKey}`;
+  const cacheKey = `${theme}:${subScene}:${dayKey}`;
 
   go("chat");
   state.scene = null;
   $("#chatStream").innerHTML = "";
-  $("#chatSceneName").textContent = theme;
+  $("#chatSceneName").textContent = subScene ? `${theme} · ${subScene}` : theme;
   $("#recordHint").textContent = "正在准备场景…";
   $("#recordBtn").classList.remove("recording", "thinking");
+  renderSubScenes(seed, subScene);
   resetSession();
 
   let scene = cache[cacheKey];
@@ -157,7 +158,7 @@ async function startScene(theme) {
       const response = await fetch("/api/conversation-start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ theme, partnerRole: seed.partnerRole }),
+        body: JSON.stringify({ theme, partnerRole: seed.partnerRole, subScene }),
       });
       const data = await parseApiJson(response);
       if (!response.ok) throw new Error(data?.error?.message || "场景生成失败");
@@ -171,7 +172,9 @@ async function startScene(theme) {
       if (generation === sessionGeneration) showToast("场景生成失败，已用保底开场（本地预览无 AI 接口）");
       scene = {
         theme, partnerRole: seed.partnerRole,
-        goals: ["打招呼并说明来意", "提出一个具体需求", "确认信息并道谢"],
+        goals: subScene
+          ? [`说明${subScene}的需求`, "回应追问并补充细节", "确认信息并道谢"]
+          : ["打招呼并说明来意", "提出一个具体需求", "确认信息并道谢"],
         openerEn: "Hi! How can I help you today?",
         scaffold: "I'd like …（我想要……）",
       };
@@ -184,6 +187,22 @@ async function startScene(theme) {
   setScaffold(scene.scaffold);
   updateGoalDots();
   $("#recordHint").textContent = "按住说话，松开发送";
+}
+
+function renderSubScenes(seed, activeSub) {
+  const row = $("#subSceneRow");
+  row.innerHTML = "";
+  ["自由聊", ...(seed.subs || [])].forEach((label) => {
+    const value = label === "自由聊" ? "" : label;
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = `subscene-chip${value === activeSub ? " active" : ""}`;
+    chip.textContent = label;
+    chip.addEventListener("click", () => {
+      if (value !== activeSub) startScene(seed.theme, value);
+    });
+    row.append(chip);
+  });
 }
 
 function resetSession() {
@@ -538,6 +557,7 @@ function renderReplay(title, history) {
   $("#chatSceneName").textContent = `${title} · 回放`;
   $("#chatStream").innerHTML = "";
   $("#goalDots").innerHTML = "";
+  $("#subSceneRow").innerHTML = "";
   state.scene = null;
   (history || []).forEach((turn) => {
     const bubble = document.createElement("div");
