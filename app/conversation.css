@@ -104,8 +104,17 @@ button:disabled { cursor: default; }
 .bubble.user { align-self: flex-end; background: var(--green-soft); border-radius: 18px 18px 4px 18px; }
 .bubble .bubble-role { display: block; margin-bottom: 4px; font-size: .68rem; font-weight: 800; color: var(--amber); }
 .bubble.user .bubble-role { color: var(--green); }
+.bubble .bubble-cn { display: block; margin-top: 4px; font-size: .75rem; color: var(--ink-soft); }
 .bubble .bubble-tools { display: flex; gap: 10px; margin-top: 8px; }
 .bubble .bubble-tools button { border: 0; background: none; color: var(--ink-soft); font-size: .7rem; padding: 10px 8px; min-height: 44px; }
+.guide-card {
+  align-self: stretch; display: grid; gap: 8px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+}
+.guide-card strong { font-size: .78rem; color: var(--green); }
+.guide-example { border: 0; background: none; padding: 0; text-align: left; font-size: .95rem; font-weight: 600; color: var(--ink); line-height: 1.5; }
+.guide-cn { font-size: .8rem; color: var(--ink-soft); }
+.guide-words { font-size: .75rem; color: var(--amber); line-height: 1.7; }
 .scaffold {
   align-self: flex-start; max-width: 85%;
   padding: 12px 14px; border: 1px dashed var(--green-border); border-radius: 14px;
