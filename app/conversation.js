@@ -35,6 +35,9 @@ let audioChunks = [];
 let recordTimer = null;
 let recordSeconds = 0;
 let recording = false;
+let recordStarting = false;
+let pressHeld = false;
+let sessionGeneration = 0;
 let currentSessionSaved = false;
 
 function readJson(key, fallback) {
@@ -74,10 +77,20 @@ function writeJson(key, value) {
   }
 }
 
+function shanghaiDayKey() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+}
+
 function go(name) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   $(`#screen-${name}`).classList.add("active");
   closeFeedback();
+  if (name !== "chat") {
+    sessionGeneration += 1;
+    pressHeld = false;
+    discardRecording();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  }
   if (name === "history") renderHistory();
   if (name === "favorites") renderFavorites();
 }
@@ -120,16 +133,22 @@ function renderHome() {
 
 /* ── 场景生成 ─────────────────────── */
 async function startScene(theme) {
+  const generation = ++sessionGeneration;
   const seed = SEEDS.find((item) => item.theme === theme) || { theme, partnerRole: "场景搭档", emoji: "💬" };
-  localStorage.setItem(KEYS.lastTheme, theme);
+  try {
+    localStorage.setItem(KEYS.lastTheme, theme);
+  } catch {
+  }
   const cache = readJson(KEYS.sceneCache, {});
-  const cacheKey = `${theme}:${new Date().toISOString().slice(0, 10)}`;
+  const dayKey = shanghaiDayKey();
+  const cacheKey = `${theme}:${dayKey}`;
 
   go("chat");
   state.scene = null;
   $("#chatStream").innerHTML = "";
   $("#chatSceneName").textContent = theme;
   $("#recordHint").textContent = "正在准备场景…";
+  $("#recordBtn").classList.remove("recording", "thinking");
   resetSession();
 
   let scene = cache[cacheKey];
@@ -143,10 +162,13 @@ async function startScene(theme) {
       const data = await parseApiJson(response);
       if (!response.ok) throw new Error(data?.error?.message || "场景生成失败");
       scene = data;
-      cache[cacheKey] = scene;
-      writeJson(KEYS.sceneCache, cache);
+      if (!data.degraded) {
+        Object.keys(cache).forEach((key) => { if (!key.endsWith(`:${dayKey}`)) delete cache[key]; });
+        cache[cacheKey] = scene;
+        writeJson(KEYS.sceneCache, cache);
+      }
     } catch (error) {
-      showToast("场景生成失败，已用保底开场（本地预览无 AI 接口）");
+      if (generation === sessionGeneration) showToast("场景生成失败，已用保底开场（本地预览无 AI 接口）");
       scene = {
         theme, partnerRole: seed.partnerRole,
         goals: ["打招呼并说明来意", "提出一个具体需求", "确认信息并道谢"],
@@ -156,6 +178,7 @@ async function startScene(theme) {
     }
   }
 
+  if (generation !== sessionGeneration) return;
   state.scene = { ...scene, goalIndex: 0 };
   addBubble("partner", scene.openerEn, scene.partnerRole || seed.partnerRole, true);
   setScaffold(scene.scaffold);
@@ -171,6 +194,7 @@ function resetSession() {
   state.bestExpression = null;
   state.startedAt = Date.now();
   state.finished = false;
+  state.pendingTurn = null;
   currentSessionSaved = false;
 }
 
@@ -221,30 +245,50 @@ function updateGoalDots() {
 /* ── 录音 ─────────────────────────── */
 async function beginRecording(event) {
   event.preventDefault();
-  if (recording || $("#recordBtn").classList.contains("thinking") || !state.scene) return;
+  if (event.button !== 0) return;
+  if (recording || recordStarting || $("#recordBtn").classList.contains("thinking") || !state.scene) return;
+  recordStarting = true;
+  pressHeld = true;
+  let stream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    recordStarting = false;
+    showToast("需要麦克风权限才能开口练习，请在浏览器设置里允许");
+    return;
+  }
+  if (!pressHeld || !state.scene) {
+    stream.getTracks().forEach((track) => track.stop());
+    recordStarting = false;
+    return;
+  }
+  try {
     const mimeType = ["audio/mp4", "audio/webm"].find((type) => MediaRecorder.isTypeSupported(type));
     mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    audioChunks = [];
-    mediaRecorder.ondataavailable = (e) => { if (e.data.size) audioChunks.push(e.data); };
-    mediaRecorder.onstop = sendRecording;
-    mediaRecorder.start();
-    recording = true;
-    recordSeconds = 0;
-    $("#recordBtn").classList.add("recording");
-    recordTimer = setInterval(() => {
-      recordSeconds += 1;
-      $("#recordHint").textContent = `录音中 0:${String(recordSeconds).padStart(2, "0")} / 0:30 · 松开发送`;
-      if (recordSeconds >= 30) stopRecording();
-    }, 1000);
-    $("#recordHint").textContent = "录音中 0:00 / 0:30 · 松开发送";
   } catch {
-    showToast("需要麦克风权限才能开口练习，请在浏览器设置里允许");
+    stream.getTracks().forEach((track) => track.stop());
+    recordStarting = false;
+    showToast("当前浏览器不支持录音，请换用最新版浏览器");
+    return;
   }
+  audioChunks = [];
+  mediaRecorder.ondataavailable = (e) => { if (e.data.size) audioChunks.push(e.data); };
+  mediaRecorder.onstop = sendRecording;
+  mediaRecorder.start();
+  recording = true;
+  recordStarting = false;
+  recordSeconds = 0;
+  $("#recordBtn").classList.add("recording");
+  recordTimer = setInterval(() => {
+    recordSeconds += 1;
+    $("#recordHint").textContent = `录音中 0:${String(recordSeconds).padStart(2, "0")} / 0:30 · 松开发送`;
+    if (recordSeconds >= 30) stopRecording();
+  }, 1000);
+  $("#recordHint").textContent = "录音中 0:00 / 0:30 · 松开发送";
 }
 
 function stopRecording() {
+  pressHeld = false;
   if (!recording) return;
   recording = false;
   clearInterval(recordTimer);
@@ -253,7 +297,21 @@ function stopRecording() {
   mediaRecorder?.stream.getTracks().forEach((track) => track.stop());
 }
 
+function discardRecording() {
+  recording = false;
+  clearInterval(recordTimer);
+  $("#recordBtn").classList.remove("recording", "thinking");
+  if (mediaRecorder) {
+    mediaRecorder.onstop = null;
+    if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+    mediaRecorder = null;
+  }
+  audioChunks = [];
+}
+
 async function sendRecording() {
+  const generation = sessionGeneration;
   const blob = new Blob(audioChunks, { type: mediaRecorder?.mimeType || "audio/webm" });
   if (blob.size < 500) {
     $("#recordHint").textContent = "时间太短啦，按住多说一点";
@@ -280,12 +338,14 @@ async function sendRecording() {
     data = await parseApiJson(response);
     if (!response.ok) throw new Error(data?.error?.message || "反馈失败");
   } catch (error) {
+    if (generation !== sessionGeneration) return;
     $("#recordBtn").classList.remove("thinking");
     $("#recordHint").textContent = "按住说话，松开发送";
     showToast(friendlyApiError(error));
     return;
   }
 
+  if (generation !== sessionGeneration) return;
   $("#recordBtn").classList.remove("thinking");
   $("#recordHint").textContent = "按住说话，松开发送";
 
@@ -325,10 +385,15 @@ function openFeedback(data) {
     fav.type = "button";
     fav.setAttribute("aria-label", "收藏");
     fav.textContent = "☆";
-    fav.addEventListener("click", () => {
+    if (isFavorite(item)) {
       fav.classList.add("faved");
       fav.textContent = "★";
-      saveFavorite(item);
+    }
+    fav.addEventListener("click", () => {
+      const faved = fav.classList.toggle("faved");
+      fav.textContent = faved ? "★" : "☆";
+      if (faved) saveFavorite(item);
+      else removeFavorite(item);
     });
     card.append(tag, text, play, fav);
     $("#toneList").append(card);
@@ -369,6 +434,7 @@ function continueConversation() {
 
 /* ── 结束与历史 ───────────────────── */
 function finishSession(completed) {
+  if (!state.scene) { go("home"); return; }
   if (state.finished) { go("end"); return; }
   state.finished = true;
   const session = {
@@ -397,7 +463,9 @@ function finishSession(completed) {
 }
 
 function buildLightFeedback() {
-  const words = state.history.filter((t) => t.role === "user").join(" ").split(/\s+/).filter(Boolean).length;
+  const words = state.history
+    .filter((t) => t.role === "user")
+    .reduce((total, t) => total + (String(t.text).match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).length, 0);
   if (!state.englishTurns) return "今天主要是热身，明天试着说出第一句完整的英文。";
   return `你一共说了约 ${words} 个英文单词，完成了 ${state.englishTurns} 轮表达。说得越来越顺了，明天继续。`;
 }
@@ -418,8 +486,17 @@ function renderHistory() {
 }
 
 /* ── 收藏 ─────────────────────────── */
+function isFavorite(item) {
+  const theme = state.scene?.theme || "";
+  return readJson(KEYS.favorites, []).some((f) => f.text === item.text && f.theme === theme);
+}
+
 function saveFavorite(item) {
   const favorites = readJson(KEYS.favorites, []);
+  if (isFavorite(item)) {
+    showToast("这条已经收藏过了");
+    return;
+  }
   favorites.unshift({
     id: `f${Date.now()}`,
     text: item.text,
@@ -430,6 +507,13 @@ function saveFavorite(item) {
   });
   writeJson(KEYS.favorites, favorites.slice(0, 200));
   showToast("已收藏，可回到当时对话");
+}
+
+function removeFavorite(item) {
+  const theme = state.scene?.theme || "";
+  const favorites = readJson(KEYS.favorites, []);
+  writeJson(KEYS.favorites, favorites.filter((f) => !(f.text === item.text && f.theme === theme)));
+  showToast("已取消收藏");
 }
 
 function renderFavorites() {
@@ -449,8 +533,11 @@ function renderFavorites() {
 
 function renderReplay(title, history) {
   go("chat");
+  sessionGeneration += 1;
+  discardRecording();
   $("#chatSceneName").textContent = `${title} · 回放`;
   $("#chatStream").innerHTML = "";
+  $("#goalDots").innerHTML = "";
   state.scene = null;
   (history || []).forEach((turn) => {
     const bubble = document.createElement("div");

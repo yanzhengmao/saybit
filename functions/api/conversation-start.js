@@ -1,11 +1,14 @@
 const COACH_MODEL = "@cf/aisingapore/gemma-sea-lion-v4-27b-it";
 const MAX_THEME_LENGTH = 40;
+const RATE_LIMIT = 5;
+const RATE_WINDOW_SECONDS = 60;
 const ALLOWED_APP_ORIGINS = new Set([
   "http://localhost",
   "https://localhost",
   "capacitor://localhost",
   "ionic://localhost",
 ]);
+const localRateLimits = new Map();
 
 export async function onRequestPost(context) {
   const response = await handlePost(context);
@@ -29,6 +32,10 @@ export function onRequestOptions({ request }) {
 
 async function handlePost({ request, env }) {
   if (!env.AI) return jsonError("AI_BINDING_MISSING", "场景服务尚未配置，请稍后再试。", 503);
+
+  if (!allowRequest(request)) {
+    return jsonError("RATE_LIMITED", "场景生成得有点快，请一分钟后再试。", 429, { "Retry-After": "60" });
+  }
 
   let input;
   try {
@@ -146,10 +153,25 @@ function cleanText(value, maxLength) {
     : "";
 }
 
-function jsonError(code, message, status) {
+function allowRequest(request) {
+  const key = (request.headers.get("CF-Connecting-IP") || request.headers.get("X-Saybit-Client") || "anonymous").slice(0, 80);
+  const windowId = Math.floor(Date.now() / (RATE_WINDOW_SECONDS * 1000));
+  const storageKey = `conversation-start:${windowId}:${key}`;
+  const current = localRateLimits.get(storageKey) || 0;
+  if (current >= RATE_LIMIT) return false;
+  localRateLimits.set(storageKey, current + 1);
+  if (localRateLimits.size > 500) {
+    for (const storedKey of localRateLimits.keys()) {
+      if (!storedKey.startsWith(`conversation-start:${windowId}:`)) localRateLimits.delete(storedKey);
+    }
+  }
+  return true;
+}
+
+function jsonError(code, message, status, headers = {}) {
   return Response.json(
     { error: { code, message } },
-    { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+    { status, headers: { "Cache-Control": "no-store, max-age=0", ...headers } },
   );
 }
 

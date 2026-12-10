@@ -3,6 +3,8 @@ const ASR_MODEL = "@cf/openai/whisper";
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const MAX_HISTORY_TURNS = 12;
 const MAX_EXPRESSION_WORDS = 25;
+const RATE_LIMIT = 10;
+const RATE_WINDOW_SECONDS = 60;
 const TONES = new Set(["clear", "natural", "witty"]);
 const ALLOWED_APP_ORIGINS = new Set([
   "http://localhost",
@@ -10,6 +12,7 @@ const ALLOWED_APP_ORIGINS = new Set([
   "capacitor://localhost",
   "ionic://localhost",
 ]);
+const localRateLimits = new Map();
 
 export async function onRequestPost(context) {
   const response = await handlePost(context);
@@ -33,6 +36,10 @@ export function onRequestOptions({ request }) {
 
 async function handlePost({ request, env }) {
   if (!env.AI) return jsonError("AI_BINDING_MISSING", "对话服务尚未配置，请稍后再试。", 503);
+
+  if (!allowRequest(request)) {
+    return jsonError("RATE_LIMITED", "说得有点快，休息一分钟再继续。", 429, { "Retry-After": "60" });
+  }
 
   let form;
   try {
@@ -186,7 +193,8 @@ function isUsableExpression(value) {
   if (/[\u3400-\u9fff]/u.test(text)) return false;
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length === 0 || words.length > MAX_EXPRESSION_WORDS + 5) return false;
-  if (/(?:as an ai|the learner|json|praiseCn)/i.test(text)) return false;
+  if (/(?:as an ai|the learner|praiseCn)/i.test(text)) return false;
+  if (/\bjson\b/i.test(text) && /(?:object|markdown|output|response|format)/i.test(text)) return false;
   return true;
 }
 
@@ -217,10 +225,25 @@ function cleanText(value, maxLength) {
     : "";
 }
 
-function jsonError(code, message, status) {
+function allowRequest(request) {
+  const key = (request.headers.get("CF-Connecting-IP") || request.headers.get("X-Saybit-Client") || "anonymous").slice(0, 80);
+  const windowId = Math.floor(Date.now() / (RATE_WINDOW_SECONDS * 1000));
+  const storageKey = `conversation-turn:${windowId}:${key}`;
+  const current = localRateLimits.get(storageKey) || 0;
+  if (current >= RATE_LIMIT) return false;
+  localRateLimits.set(storageKey, current + 1);
+  if (localRateLimits.size > 500) {
+    for (const storedKey of localRateLimits.keys()) {
+      if (!storedKey.startsWith(`conversation-turn:${windowId}:`)) localRateLimits.delete(storedKey);
+    }
+  }
+  return true;
+}
+
+function jsonError(code, message, status, headers = {}) {
   return Response.json(
     { error: { code, message } },
-    { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+    { status, headers: { "Cache-Control": "no-store, max-age=0", ...headers } },
   );
 }
 
