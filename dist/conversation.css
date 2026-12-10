@@ -66,6 +66,7 @@ button:disabled { cursor: default; }
 .scene-switch { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 12px; }
 .scene-switch strong { font-size: .95rem; }
 .scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scene-group-title { grid-column: 1 / -1; margin-top: 10px; font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
 .scene-tile {
   padding: 16px 14px; border: 1px solid var(--line); border-radius: 16px;
   background: var(--card); text-align: left;
