@@ -157,7 +157,7 @@ button:disabled { cursor: default; }
 .praise { margin: 16px 0 4px; font-size: .95rem; font-weight: 700; }
 .feedback-label { margin: 18px 0 10px; font-size: .72rem; font-weight: 750; letter-spacing: .06em; color: var(--ink-soft); }
 .tone-card {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px;
   padding: 13px 14px; border-radius: 14px; margin-bottom: 10px;
   border: 1px solid transparent;
 }
@@ -169,10 +169,24 @@ button:disabled { cursor: default; }
 .tone-card.natural .tone-tag { background: var(--green); color: #fff; }
 .tone-card.witty { background: var(--amber-soft); }
 .tone-card.witty .tone-tag { background: #f0dcbc; color: var(--amber); }
+.tone-card.selectable { cursor: pointer; border: 2px solid transparent; }
+.tone-card.selected { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+#favoriteList .tone-card { grid-template-columns: minmax(0, 1fr) auto auto; }
 .icon-btn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--green); font-size: .9rem; flex: none; }
 button:focus-visible { outline: 3px solid rgba(49, 93, 77, .45); outline-offset: 3px; }
 .icon-btn.faved { color: var(--amber); border-color: #d9b763; background: #fff6d9; }
 .tone-note { margin: 2px 0 0; font-size: .7rem; color: var(--ink-soft); }
+.feedback-skip { margin-top: 10px; }
+
+.shadow-card {
+  align-self: stretch; display: grid; gap: 10px;
+  padding: 16px; border: 2px solid var(--green-border); border-radius: 16px; background: var(--green-soft);
+}
+.shadow-card .shadow-title { font-size: .78rem; font-weight: 700; color: var(--green); }
+.shadow-card .shadow-text { font-size: 1.05rem; font-weight: 650; line-height: 1.5; }
+.shadow-card .shadow-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.shadow-card .shadow-result { font-size: .82rem; color: var(--ink-soft); line-height: 1.6; }
+.shadow-card .shadow-result strong { color: var(--green); }
 
 /* ── 结束页 ─────────────────────────── */
 .end-hero { margin-top: 12vh; text-align: center; }

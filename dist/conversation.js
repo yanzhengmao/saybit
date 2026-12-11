@@ -1595,6 +1595,7 @@ function go(name) {
     sessionGeneration += 1;
     pressHeld = false;
     discardRecording();
+    clearShadow();
     if ("speechSynthesis" in window) speechSynthesis.cancel();
   }
   if (name === "history") renderHistory();
@@ -1610,21 +1611,29 @@ function showToast(text) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
-function speak(text) {
+function speak(text, rate = 0.95) {
   if (!("speechSynthesis" in window) || !text) return;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "en-US";
-  utterance.rate = 0.95;
+  utterance.rate = rate;
   speechSynthesis.speak(utterance);
 }
 
 /* ── 首页 ─────────────────────────── */
+function dailyPick() {
+  const angles = SEEDS.flatMap((seed) => (seed.subs || []).map((sub) => ({ theme: seed.theme, sub: sub.name, emoji: seed.emoji })));
+  const hash = [...shanghaiDayKey()].reduce((total, ch) => (total * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  return angles[hash % angles.length];
+}
+
 function renderHome() {
   const lastTheme = localStorage.getItem(KEYS.lastTheme);
   const current = SEEDS.find((seed) => seed.theme === lastTheme) || SEEDS[0];
-  $("#currentEmoji").textContent = current.emoji;
-  $("#currentTitle").textContent = current.theme;
+  const pick = dailyPick();
+  $("#currentEmoji").textContent = pick.emoji;
+  $("#currentTitle").textContent = `${pick.theme} · ${pick.sub}`;
+  document.querySelector(".scene-goal").textContent = "今日推荐 · 约 3 个沟通目标 · 5 分钟 · 说什么都行";
   $("#sceneGrid").innerHTML = ["通用生活", "职场功能"].map((group) => `
     <div class="scene-group-title">${group}</div>` + SEEDS.filter((seed) => (seed.category || "通用生活") === group).map((seed) => `
     <button class="scene-tile${seed.theme === current.theme ? " active" : ""}" type="button" data-theme="${seed.theme}">
@@ -1635,7 +1644,7 @@ function renderHome() {
   $("#sceneGrid").querySelectorAll(".scene-tile").forEach((tile) => {
     tile.addEventListener("click", () => startScene(tile.dataset.theme));
   });
-  $("#startBtn").onclick = () => startScene(current.theme);
+  $("#startBtn").onclick = () => startScene(pick.theme, pick.sub);
 }
 
 /* ── 场景生成 ─────────────────────── */
@@ -1656,6 +1665,7 @@ async function startScene(theme, subScene = "") {
   $("#chatSceneName").textContent = subScene ? `${theme} · ${subScene}` : theme;
   $("#recordHint").textContent = "正在准备场景…";
   $("#recordBtn").classList.remove("recording", "thinking");
+  $("#endLink").style.display = "";
   renderSubScenes(seed, subScene);
   resetSession();
 
@@ -1724,6 +1734,8 @@ function resetSession() {
   state.startedAt = Date.now();
   state.finished = false;
   state.pendingTurn = null;
+  state.shadow = null;
+  state.selectedExpression = null;
   currentSessionSaved = false;
 }
 
@@ -1776,6 +1788,20 @@ function addGuideCard(pack) {
   cn.className = "guide-cn";
   cn.textContent = pack.exampleCn;
   card.append(title, example, cn);
+  const actions = document.createElement("div");
+  actions.className = "shadow-actions";
+  const slow = document.createElement("button");
+  slow.type = "button";
+  slow.className = "secondary-btn";
+  slow.textContent = "🐢 慢速听";
+  slow.addEventListener("click", () => speak(pack.exampleEn, 0.6));
+  const shadow = document.createElement("button");
+  shadow.type = "button";
+  shadow.className = "secondary-btn";
+  shadow.textContent = "🎤 照着这句说";
+  shadow.addEventListener("click", () => startShadow(pack.exampleEn));
+  actions.append(slow, shadow);
+  card.append(actions);
   if (pack.words?.length) {
     const words = document.createElement("div");
     words.className = "guide-words";
@@ -1910,6 +1936,15 @@ async function sendRecording() {
   $("#recordBtn").classList.remove("thinking");
   $("#recordHint").textContent = "按住说话，松开发送";
 
+  if (state.shadow) {
+    if (data.mode === "empty") {
+      showToast(data.praiseCn || "没听清，再试一次？");
+      return;
+    }
+    handleShadowResult(data);
+    return;
+  }
+
   if (data.mode === "empty") {
     showToast(data.praiseCn || "没听清，再试一次？");
     return;
@@ -1924,10 +1959,13 @@ function openFeedback(data) {
   $("#transcriptText").textContent = data.transcript;
   $("#praiseText").textContent = data.praiseCn;
   const tones = { clear: "清楚", natural: "自然", witty: "调侃" };
+  const expressions = data.betterExpressions || [];
+  const selectedIndex = Math.max(0, expressions.findIndex((item) => item.tone === "natural"));
+  state.selectedExpression = expressions[selectedIndex]?.text || null;
   $("#toneList").innerHTML = "";
-  (data.betterExpressions || []).forEach((item, index) => {
+  expressions.forEach((item, index) => {
     const card = document.createElement("div");
-    card.className = `tone-card ${item.tone}`;
+    card.className = `tone-card ${item.tone} selectable${index === selectedIndex ? " selected" : ""}`;
     const tag = document.createElement("span");
     tag.className = "tone-tag";
     tag.textContent = tones[item.tone] || "自然";
@@ -1940,7 +1978,13 @@ function openFeedback(data) {
     play.type = "button";
     play.setAttribute("aria-label", "播放");
     play.textContent = "🔊";
-    play.addEventListener("click", () => speak(item.text));
+    play.addEventListener("click", (event) => { event.stopPropagation(); speak(item.text); });
+    const slow = document.createElement("button");
+    slow.className = "icon-btn";
+    slow.type = "button";
+    slow.setAttribute("aria-label", "慢速播放");
+    slow.textContent = "🐢";
+    slow.addEventListener("click", (event) => { event.stopPropagation(); speak(item.text, 0.6); });
     const fav = document.createElement("button");
     fav.className = "icon-btn";
     fav.type = "button";
@@ -1950,20 +1994,121 @@ function openFeedback(data) {
       fav.classList.add("faved");
       fav.textContent = "★";
     }
-    fav.addEventListener("click", () => {
+    fav.addEventListener("click", (event) => {
+      event.stopPropagation();
       const faved = fav.classList.toggle("faved");
       fav.textContent = faved ? "★" : "☆";
       if (faved) saveFavorite(item);
       else removeFavorite(item);
     });
-    card.append(tag, text, play, fav);
+    card.append(tag, text, play, slow, fav);
+    card.addEventListener("click", () => {
+      state.selectedExpression = item.text;
+      $("#toneList").querySelectorAll(".tone-card").forEach((other) => other.classList.remove("selected"));
+      card.classList.add("selected");
+    });
     $("#toneList").append(card);
     if (index === 0 && !state.bestExpression) state.bestExpression = item.text;
   });
   $("#toneNote").style.display = data.mode === "chinese" ? "none" : "";
-  $("#continueBtn").textContent = data.mode === "chinese" || !data.betterExpressions?.length ? "再试一次 →" : "继续 →";
+  $("#shadowBtn").style.display = expressions.length ? "" : "none";
+  $("#continueBtn").textContent = data.mode === "chinese" || !expressions.length ? "再试一次 →" : "不跟读，直接继续 →";
   $("#feedbackCard").classList.add("open");
   state.pendingTurn = data;
+}
+
+/* ── 跟读闭环 ─────────────────────── */
+function startShadow(text, review = false) {
+  if (!text) return;
+  closeFeedback();
+  state.shadow = { text, review };
+  $("#scaffold")?.remove();
+  renderShadowBanner();
+  $("#recordHint").textContent = "按住🎤，用上面这句再说一遍";
+  $("#chatStream").scrollTop = $("#chatStream").scrollHeight;
+}
+
+function renderShadowBanner() {
+  $("#shadowCard")?.remove();
+  const shadow = state.shadow;
+  if (!shadow) return;
+  const card = document.createElement("div");
+  card.className = "shadow-card";
+  card.id = "shadowCard";
+  const title = document.createElement("span");
+  title.className = "shadow-title";
+  title.textContent = shadow.review ? "🎤 收藏复习：先听，再照着说一遍" : "🎤 跟读一遍，这句就是你的了";
+  const text = document.createElement("span");
+  text.className = "shadow-text";
+  text.lang = "en";
+  text.textContent = shadow.text;
+  const actions = document.createElement("div");
+  actions.className = "shadow-actions";
+  const play = document.createElement("button");
+  play.type = "button";
+  play.className = "secondary-btn";
+  play.textContent = "🔊 听一遍";
+  play.addEventListener("click", () => speak(shadow.text));
+  const slow = document.createElement("button");
+  slow.type = "button";
+  slow.className = "secondary-btn";
+  slow.textContent = "🐢 慢速跟读";
+  slow.addEventListener("click", () => speak(shadow.text, 0.6));
+  actions.append(play, slow);
+  card.append(title, text, actions);
+  $("#chatStream").append(card);
+}
+
+function clearShadow() {
+  state.shadow = null;
+  $("#shadowCard")?.remove();
+}
+
+function shadowMatchScore(target, transcript) {
+  const wordsOf = (value) => String(value || "").toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+  const targetWords = wordsOf(target);
+  if (!targetWords.length) return 0;
+  const said = new Set(wordsOf(transcript));
+  const hits = targetWords.filter((word) => said.has(word)).length;
+  return hits / targetWords.length;
+}
+
+function handleShadowResult(data) {
+  const shadow = state.shadow;
+  if (!shadow) return;
+  if (data.mode === "english") state.englishTurns += 1;
+  const matched = data.mode === "english" && shadowMatchScore(shadow.text, data.transcript) >= 0.6;
+  const card = $("#shadowCard");
+  if (!card) return;
+  card.querySelector(".shadow-result")?.remove();
+  card.querySelector(".shadow-next")?.remove();
+  const result = document.createElement("p");
+  result.className = "shadow-result";
+  result.textContent = data.transcript ? `我听到：${data.transcript}` : "这次没听清。";
+  const verdict = document.createElement("strong");
+  verdict.textContent = matched ? "✅ 很接近了，这句你已经能说！" : "还差一点点，点🐢慢速再听一遍，再试一次";
+  result.prepend(verdict, document.createElement("br"));
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "primary-btn shadow-next";
+  if (matched) {
+    next.textContent = shadow.review ? "完成，回收藏夹 →" : state.pendingTurn ? "太棒了，继续对话 →" : "很好，继续自由聊 →";
+  } else {
+    next.textContent = shadow.review ? "先不练了，回收藏夹" : state.pendingTurn ? "跳过跟读，继续对话 →" : "先不跟读了 →";
+  }
+  next.addEventListener("click", finishShadow);
+  card.append(result, next);
+  $("#recordHint").textContent = matched ? "说得不错！" : "再按住🎤试一次，或点下方按钮跳过";
+  $("#chatStream").scrollTop = $("#chatStream").scrollHeight;
+}
+
+function finishShadow() {
+  const review = state.shadow?.review;
+  clearShadow();
+  if (review) { go("favorites"); return; }
+  if (state.pendingTurn) { continueConversation(); return; }
+  setScaffold(state.scene?.scaffold);
+  $("#recordHint").textContent = "按住说话，松开发送";
 }
 
 function closeFeedback() {
@@ -1973,6 +2118,7 @@ function closeFeedback() {
 function continueConversation() {
   const data = state.pendingTurn;
   closeFeedback();
+  clearShadow();
   if (!data) return;
   if (data.mode === "chinese" || data.degraded) {
     setScaffold(data.scaffold || state.scene.scaffold);
@@ -2082,8 +2228,15 @@ function renderFavorites() {
   $("#favoriteList").innerHTML = favorites.length ? favorites.map((f) => `
     <div class="tone-card natural">
       <span class="tone-text" lang="en">${escapeHtml(f.text)}</span>
+      <button class="icon-btn" type="button" data-review="${f.id}" aria-label="再说一次">🎤</button>
       <button class="icon-btn" type="button" data-replay="${f.id}" aria-label="回到当时对话">↩</button>
     </div>`).join("") : '<p class="muted">还没有收藏，对话时点 ☆ 留住好表达。</p>';
+  $("#favoriteList").querySelectorAll("[data-review]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const fav = readJson(KEYS.favorites, []).find((f) => f.id === btn.dataset.review);
+      if (fav) startReview(fav);
+    });
+  });
   $("#favoriteList").querySelectorAll("[data-replay]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const fav = readJson(KEYS.favorites, []).find((f) => f.id === btn.dataset.replay);
@@ -2092,14 +2245,30 @@ function renderFavorites() {
   });
 }
 
+function startReview(fav) {
+  go("chat");
+  sessionGeneration += 1;
+  resetSession();
+  state.scene = { theme: fav.theme || "自由复习", partnerRole: "复习搭档", goals: ["流利说出收藏句"], openerEn: fav.text, scaffold: "" };
+  $("#chatSceneName").textContent = `${fav.theme || "自由复习"} · 收藏复习`;
+  $("#chatStream").innerHTML = "";
+  $("#goalDots").innerHTML = "";
+  $("#subSceneRow").innerHTML = "";
+  $("#endLink").style.display = "none";
+  addBubble("partner", fav.text, "收藏的表达", true);
+  startShadow(fav.text, true);
+}
+
 function renderReplay(title, history) {
   go("chat");
   sessionGeneration += 1;
   discardRecording();
+  clearShadow();
   $("#chatSceneName").textContent = `${title} · 回放`;
   $("#chatStream").innerHTML = "";
   $("#goalDots").innerHTML = "";
   $("#subSceneRow").innerHTML = "";
+  $("#endLink").style.display = "none";
   state.scene = null;
   (history || []).forEach((turn) => {
     const bubble = document.createElement("div");
@@ -2116,6 +2285,7 @@ $("#recordBtn").addEventListener("pointerdown", beginRecording);
 window.addEventListener("pointerup", stopRecording);
 window.addEventListener("pointercancel", stopRecording);
 $("#continueBtn").addEventListener("click", continueConversation);
+$("#shadowBtn").addEventListener("click", () => startShadow(state.selectedExpression));
 $("#endLink").addEventListener("click", () => finishSession(false));
 $("#againBtn").addEventListener("click", () => go("home"));
 $("#voiceEntryBtn").addEventListener("click", () => showToast("个人音色将在下一步接入，当前用系统发音"));
